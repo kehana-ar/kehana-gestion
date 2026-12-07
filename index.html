@@ -334,6 +334,72 @@ table.board{border-collapse:separate;border-spacing:0;font-size:12.5px}
 .calc-out .wide{grid-column:1/-1}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:90;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-size:13.5px;max-width:calc(100% - 32px)}
 @media (min-width:900px){.toast{bottom:28px}}
+
+/* asistencia: día por día y calendario */
+.abar{flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.atira{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}
+.atira button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 7px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer;font-size:11px;min-height:54px}
+.atira button span{color:var(--muted)}
+.atira button b{font:600 15px var(--sans)}
+.atira button i{width:6px;height:6px;border-radius:50%;background:var(--soft)}
+.atira button i.ok{background:var(--ok)}.atira button i.warn{background:var(--warn)}.atira button i.bad{background:var(--bad)}
+.atira button.hoy b{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.atira button.cl{background-image:repeating-linear-gradient(135deg,var(--soft) 0 4px,transparent 4px 8px)}
+.atira button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.atira button[aria-pressed="true"] span,.atira button[aria-pressed="true"] b{color:var(--accent-ink)}
+.atira button:disabled{opacity:.35;cursor:default}
+.anav{display:flex;align-items:center;gap:6px;margin:4px 0 8px}
+.aflecha{font-size:24px;line-height:1;min-width:44px;min-height:44px;padding:0}
+.afecha{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 6px;border-radius:10px;cursor:pointer;min-width:0}
+.afecha:hover{background:var(--soft)}
+.afecha b{font:400 20px var(--display);line-height:1.2}
+.afecha span{font-size:12px;color:var(--muted)}
+.afecha input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;min-height:0;padding:0}
+.atop{margin-bottom:10px;gap:8px;flex-wrap:wrap}
+.acards{display:grid;gap:10px}
+@media (min-width:700px){.acards{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}}
+.acard{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);display:flex;flex-direction:column;gap:10px;min-width:0}
+.acard.m-ok{border-left-color:var(--ok)}.acard.m-warn{border-left-color:var(--warn)}.acard.m-bad{border-left-color:var(--bad)}.acard.m-neu{border-left-color:var(--ref)}
+.anom{display:flex;flex-direction:column;min-width:0}
+.anom b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.anom span{font-size:12px;color:var(--muted)}
+.aest{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.aest button,.aext button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer;font-size:12px;line-height:1.15}
+.aest button b{font:700 16px var(--sans)}
+.aest button.k-ok[aria-pressed="true"]{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.aest button.k-warn[aria-pressed="true"]{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.aest button.k-bad[aria-pressed="true"]{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.aest button.k-neu[aria-pressed="true"]{background:var(--soft);border-color:var(--ref);color:var(--ink2)}
+.aest button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px currentColor;font-weight:600}
+.aext{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px}
+.aext button{min-height:46px;font-size:11.5px;background:var(--surface);border-style:dashed}
+.aext button b{font:700 13px var(--sans);color:var(--accent)}
+.aext .aturno[aria-pressed="true"]{border-style:solid;border-color:var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:600}
+.aext .aturno[aria-pressed="true"] b{color:var(--accent-ink)}
+.aq{font-size:12.5px;color:var(--muted)}
+.aq b{color:var(--ink);font-weight:600}.aq b.bad{color:var(--bad)}
+.acalp{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.acalp button{padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer;font-size:13.5px;min-height:40px}
+.acalp button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.acal{border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:560px}
+.acal-h,.acal-g{display:grid;grid-template-columns:repeat(7,1fr)}
+.acal-h span{text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:6px 0;background:var(--paper);border-bottom:1px solid var(--line)}
+.acel{position:relative;aspect-ratio:1/1;min-height:44px;border:0;border-right:1px solid var(--soft);border-bottom:1px solid var(--soft);background:var(--surface);color:var(--ink);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;font:700 15px var(--sans)}
+.acel:nth-child(7n){border-right:0}
+.acel.vacio{background:var(--paper);cursor:default}
+.acel .n{position:absolute;top:3px;left:5px;font:500 10.5px var(--sans);color:var(--muted)}
+.acel.s-ok{background:var(--ok-soft);color:var(--ok)}.acel.s-warn{background:var(--warn-soft);color:var(--warn)}.acel.s-bad{background:var(--bad-soft);color:var(--bad)}.acel.s-neu{background:var(--soft);color:var(--muted);font-size:12px}
+.acel.cl:not([class*=" s-"]){background-image:repeating-linear-gradient(135deg,var(--soft) 0 4px,transparent 4px 8px)}
+.acel.hoy{box-shadow:inset 0 0 0 2px var(--accent)}
+.acel i{position:absolute;font:700 9px var(--sans);font-style:normal;line-height:12px;border-radius:3px;padding:0 3px}
+.acel i.t{bottom:3px;right:3px;background:var(--accent);color:var(--accent-ink)}
+.acel i.x{top:3px;right:3px;color:var(--accent)}
+.acel i.v{bottom:3px;left:3px;background:var(--warn);color:#fff}
+.acel:hover{filter:brightness(.97)}
+.atot{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 4px;max-width:560px}
+.atot div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.atot span{font-size:11.5px;color:var(--muted)}.atot b{font:600 17px var(--sans)}
+@media (max-width:380px){.aext{grid-template-columns:1fr 1fr}.aext .aturno{grid-column:1/-1}}
 /* sello «Powered by Netlify» (plan gratis): se deja lugar para que no tape la barra ni los botones */
 body.con-sello nav.bot{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 62px)}
 body.con-sello .wrap{padding-bottom:190px}
@@ -393,7 +459,7 @@ body.con-sello .sheet{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px)
       </section>
 
       <section class="view" id="v-personal" hidden>
-        <div class="sec-h"><p class="lead">Marcá la asistencia con sellos, cargá vales y adelantos, y mirá quién está pago. La liquidación es el gasto; los vales, adelantos y pagos solo bajan lo que falta pagar.</p><div class="actions"><button class="btn" type="button" data-act="nuevo" data-sec="emp">Agregar persona</button><button class="btn pri" type="button" data-act="nuevo" data-sec="mpers">+ Liquidación, vale o pago</button></div></div>
+        <div class="sec-h"><p class="lead">Marcá la asistencia día por día o en el calendario de cada persona, cargá vales y adelantos, y mirá quién está pago. La liquidación es el gasto; los vales, adelantos y pagos solo bajan lo que falta pagar.</p><div class="actions"><button class="btn" type="button" data-act="nuevo" data-sec="emp">Agregar persona</button><button class="btn pri" type="button" data-act="nuevo" data-sec="mpers">+ Liquidación, vale o pago</button></div></div>
         <div class="card" id="planilla"></div>
         <div id="cuentas"></div>
         <details class="card"><summary>Fichas y movimientos</summary><div class="list" id="l-personal"></div></details>
@@ -847,7 +913,7 @@ function setupCalcPers(){
     if(e.tarifa==null){h.textContent='La tarifa de '+e.nombre+' está pendiente: cargala en «Corregir datos» o escribí el importe.';return;}
     const ex=parseMonto($('#mpers-extras').value)||0;let base;
     let det;
-    if(SUELDO_FIJO[e.modalidad]){const per=$('#mpers-periodo').value,q=$('#mpers-quincena').value;if(e.modalidad==='quincenal'&&per!=='prueba'&&!q){h.textContent='Elegí primero la quincena.';return;}const L=liqFija(e,per,q);base=L.base;det={mensual:'sueldo mensual',media:'sueldo de media jornada',quincenal:'sueldo de la quincena'}[e.modalidad]+' '+ars(e.tarifa)+(L.desc?' − '+faltasTxt(L)+' = '+ars(base):(e.descuentaFaltas?' (sin faltas)':''));}
+    if(SUELDO_FIJO[e.modalidad]){const per=$('#mpers-periodo').value,q=$('#mpers-quincena').value;if(e.modalidad==='quincenal'&&per!=='prueba'&&!q){h.textContent='Elegí primero la quincena.';return;}const L=liqFija(e,per,q);base=L.base;det={mensual:'sueldo mensual',media:'sueldo de media jornada',quincenal:'sueldo de la quincena'}[e.modalidad]+' '+ars(e.tarifa)+(L.desc?' − '+faltasTxt(L):(e.descuentaFaltas?' (sin faltas)':''))+turnosTxt(L)+(L.desc||L.tx?' = '+ars(base):'');}
     else if(e.modalidad==='dia'||e.modalidad==='hora'){const hr=e.modalidad==='hora',u=parseFloat(($('#mpers-'+(hr?'horas':'dias')).value||'').replace(',','.'));if(isNaN(u)){h.textContent=hr?'Indicá cuántas horas trabajó.':'Indicá cuántos días trabajó.';return;}base=r2(e.tarifa*u);det=fmtCant(u)+(hr?' h':' días')+' × '+ars(e.tarifa)+' = '+ars(base);}
     else{h.textContent='Modalidad «otra acordada»: escribí el importe según lo pactado.';return;}
     $('#mpers-importe').value=plain(base+ex);updateForm('mpers');h.textContent='Sugerencia: '+det+(ex?' + extras '+ars(ex):'')+'. Revisala antes de guardar.';});
@@ -1055,7 +1121,7 @@ const EXPORTS={
   ventas:()=>['kehana-ventas.csv',csv(['Fecha','Período','Total informado','Descuentos','Devoluciones','¿Total ya neto?','Venta neta','Efectivo','Transferencia','Tarjeta','Otros','Nota'],S.ventas.slice().sort((a,b)=>a.fecha<b.fecha?-1:1).map(v=>[fmtFecha(v.fecha),perLabel(periodoDe(v.fecha)),v.total,v.desc,v.dev,v.incluye==='si'?'Sí':v.incluye==='no'?'No':'',neta(v),v.efectivo,v.transferencia,v.tarjeta,v.otros,v.nota]))],
   gastos:()=>['kehana-gastos.csv',csv(['Fecha','Período','Categoría','Concepto','Importe','Vencimiento','Pagado','Saldo','Estado'],S.gastos.map(g=>[fmtFecha(g.fecha),perLabel(g.periodo),catLabel(g.categoria),g.concepto,g.importe,g.vence?fmtFecha(g.vence):'',pagadoGasto(g),saldoGasto(g),estadoGasto(g)]))],
   proveedores:()=>['kehana-proveedores.csv',csv(['Tipo','Proveedor','Fecha','Comprobante','Importe','Compartida','Parte KEHANA','Confirmada','Vencimiento','Pagos y notas de crédito','Saldo KEHANA'],S.compras.map(c=>[c.tipo==='inicial'?'Deuda inicial':'Compra nueva',c.proveedor,c.fecha?fmtFecha(c.fecha):'',c.comprobante,c.importe,c.compartida?'Sí':'No',c.asignado,c.compartida?(c.confirmada?'Sí':'No'):'',c.vence?fmtFecha(c.vence):'',sum(movsDe(c.id),m=>m.importe),cuentaKehana(c)?saldoCompra(c):'']))],
-  asistencia:()=>['kehana-asistencia.csv',csv(['Persona','Período','Fecha','Estado','Horas','Horas extra','Nota'],S.asistencia.flatMap(a=>{const e=find('empleados',a.empleadoId);return Object.keys(a.dias||{}).sort().map(d=>{const c=a.dias[d];return [e?e.nombre:'',perLabel(a.periodo),fmtFecha(d),c.e?ESTADOS[c.e].l:'',c.h,c.x,c.n||''];});}))],
+  asistencia:()=>['kehana-asistencia.csv',csv(['Persona','Período','Fecha','Estado','Horas','Horas extra','Turnos extra cubiertos','Nota'],S.asistencia.flatMap(a=>{const e=find('empleados',a.empleadoId);return Object.keys(a.dias||{}).sort().map(d=>{const c=a.dias[d];return [e?e.nombre:'',perLabel(a.periodo),fmtFecha(d),c.e?ESTADOS[c.e].l:'',c.h,c.x,c.t||'',c.n||''];});}))],
   recepciones:()=>['kehana-recepciones.csv',csv(['Fecha','Proveedor','Comprobante','Importe','Prendas','Estado','Compra vinculada','Observaciones'],S.recepciones.map(r=>{const c=find('compras',r.compraId);return [fmtFecha(r.fecha),r.proveedor,r.comprobante,r.importe,r.cantidad,r.estado,c?c.proveedor+' '+(c.comprobante||''):'',r.obs];}))],
   personal:()=>['kehana-personal.csv',csv(['Persona','Modalidad','Tipo','Período','Quincena','Fecha','Horas','Días','Asistencia','Extras','Importe','Medio'],S.movpers.map(m=>{const e=find('empleados',m.empleadoId);return [e?e.nombre:'',e?modLabel(e.modalidad):'',m.tipo,perLabel(m.periodo),qLabel(m.quincena),m.fecha?fmtFecha(m.fecha):'',m.horas,m.dias,m.asistencia,m.extras,m.importe,m.medio];}))]
 };
@@ -1078,7 +1144,7 @@ function renderGuia(){
   '<li><b>Gastos.</b> En Gastos, elegí la categoría y el período al que corresponde (por ejemplo, el alquiler de noviembre aunque lo pagues el 5/12). Si ya lo pagaste, completá el pago ahí mismo; si no, después tocá «Registrar pago». Los sueldos van en Personal.</li>'+
   '<li><b>Pagos a proveedores.</b> En Proveedores buscá la compra y tocá «Registrar pago». Si la compra todavía no está cargada, cargala primero. Las notas de crédito se cargan igual que un pago.</li>'+
   '<li><b>Mercadería recibida.</b> En Mercadería sacá o subí la foto del remito, completá los datos y vinculá la recepción con su compra. Recibir no suma deuda ni la da por pagada.</li>'+
-  '<li><b>Personal.</b> En la planilla elegí un sello (Presente, Falta, Tarde, +1 h extra…) y tocá los días de cada persona. Con «Detalle» cargás horas, una nota o un vale de ese día. En «¿Quién está pago?» liquidás, cargás vales y pagás. Cargá adelantos y pagos el día que se hacen. La liquidación se carga una vez por mes, o una por quincena si la persona cobra quincenal; si cobra por hora, se anotan las horas trabajadas. La liquidación es el gasto; los pagos solo bajan el saldo.</li>'+
+  '<li><b>Personal.</b> En «Día por día» elegí la fecha y tocá Vino, Faltó, Medio día, Tarde, Franco o Licencia en cada persona. Si una cubre el turno de otra, tocá «Cubrió turno extra»: se le paga como un día más. En «Calendario» ves el mes de cada persona y tocás un día para corregirlo. Con «Detalle» cargás horas, una nota o un vale de ese día. En «¿Quién está pago?» liquidás, cargás vales y pagás. Cargá adelantos y pagos el día que se hacen. La liquidación se carga una vez por mes, o una por quincena si la persona cobra quincenal; si cobra por hora, se anotan las horas trabajadas. La liquidación es el gasto; los pagos solo bajan el saldo.</li>'+
   '<li><b>Calculadora.</b> El botón «Calcular precio» está siempre abajo a la derecha. No guarda nada.</li></ol></div>'+
   '<div class="card"><h2>Cómo escribir los datos</h2><div class="scrollx"><table class="t"><tbody>'+
   '<tr><td>Importes</td><td class="mono">14500 · 14.500 · 14,5k · 1,3M · $ 1.300.000</td></tr>'+
@@ -1092,26 +1158,29 @@ function renderGuia(){
 /* ---------- planilla de asistencia ---------- */
 const TIPOS_MOV={devengado:'Liquidación',vale:'Vale',adelanto:'Adelanto',pago:'Pago'};
 const ESTADOS={P:{t:'P',l:'Presente',c:'ok'},T:{t:'T',l:'Llegó tarde',c:'warn'},M:{t:'½',l:'Media jornada',c:'warn'},F:{t:'F',l:'Falta',c:'bad'},X:{t:'Fr',l:'Franco',c:'neu'},L:{t:'Lic',l:'Licencia',c:'neu'}};
-const SELLOS=[['P','P','Presente'],['T','T','Tarde'],['M','½','Media'],['F','F','Falta'],['X','Fr','Franco'],['L','Lic','Licencia'],['EXTRA','+1h','Hora extra'],['BORRAR','×','Borrar'],['DET','✎','Detalle']];
 const WD=['D','L','M','M','J','V','S'];
 function diasTrabajoSet(e){const c=e.diasTrabajo||'16';return c==='15'?[1,2,3,4,5]:c==='06'?[0,1,2,3,4,5,6]:[1,2,3,4,5,6];}
 function fechasLiq(e,per,q){if(per==='prueba')return rangoFechas(PRUEBA_INI,PRUEBA_FIN);const [a,b]=perRange(per);if(e.modalidad==='quincenal'&&q==='1')return rangoFechas(a,per+'-15');if(e.modalidad==='quincenal'&&q==='2')return rangoFechas(per+'-16',b);return rangoFechas(a,b);}
 function diasPer(eid,per){const k=eid+'_'+per;if(LOCAL[k])return LOCAL[k];const a=S.asistencia.find(x=>x.id===k);return (a&&a.dias)||{};}
 function liqFija(e,per,q){if(!SUELDO_FIJO[e.modalidad]||e.tarifa==null)return null;if(e.modalidad==='quincenal'&&per!=='prueba'&&!q)return null;
   const fs=fechasLiq(e,per,q),ds=diasTrabajoSet(e),lab=e.diasBase>0?e.diasBase:fs.filter(f=>ds.includes(wdOf(f))).length,d=diasPer(e.id,per),faltas=fs.filter(f=>d[f]&&d[f].e==='F').length;
-  if(!e.descuentaFaltas||!lab||!faltas)return {base:e.tarifa,faltas,desc:0,valor:lab?r2(e.tarifa/lab):null,lab};
-  const desc=r2(faltas*e.tarifa/lab);return {base:r2(e.tarifa-desc),faltas,desc,valor:r2(e.tarifa/lab),lab};}
+  const tx=fs.reduce((a,f)=>a+((d[f]&&d[f].t)||0),0),valor=lab?r2(e.tarifa/lab):null,ext=tx&&valor?r2(tx*valor):0;
+  if(!e.descuentaFaltas||!lab||!faltas)return {base:r2(e.tarifa+ext),faltas,desc:0,valor,lab,tx,ext};
+  const desc=r2(faltas*e.tarifa/lab);return {base:r2(e.tarifa-desc+ext),faltas,desc,valor,lab,tx,ext};}
+function turnosTxt(L){return L&&L.tx?' + '+fmtCant(L.tx)+(L.tx===1?' turno extra':' turnos extra')+' × '+ars(L.valor):'';}
 function faltasTxt(L){return L.faltas+(L.faltas===1?' falta':' faltas')+' × '+ars(L.valor)+' (sueldo ÷ '+L.lab+' días de trabajo)';}
 function liqVar(e,per){if((e.modalidad!=='dia'&&e.modalidad!=='hora')||e.tarifa==null)return null;
   const fs=per==='prueba'?rangoFechas(PRUEBA_INI,PRUEBA_FIN):rangoFechas(...perRange(per)),d=diasPer(e.id,per);let dias=0,h=0,x=0;
-  for(const f of fs){const c=d[f];if(!c)continue;if(c.e==='P'||c.e==='T')dias+=1;else if(c.e==='M')dias+=0.5;h+=c.h||0;x+=c.x||0;}
-  const u=e.modalidad==='dia'?dias:h,base1=r2(u*e.tarifa),ex=x&&e.valorHoraExtra?r2(x*e.valorHoraExtra):0;
-  return {base:r2(base1+ex),desc:0,faltas:0,lab:null,det:fmtCant(u)+(e.modalidad==='dia'?(u===1?' día':' días'):' h')+' × '+ars(e.tarifa)+(ex?' + '+fmtCant(x)+' h extra × '+ars(e.valorHoraExtra):x?' (hay '+fmtCant(x)+' h extra sin valor cargado)':'')};}
+  let tx=0;
+  for(const f of fs){const c=d[f];if(!c)continue;if(c.e==='P'||c.e==='T')dias+=1;else if(c.e==='M')dias+=0.5;h+=c.h||0;x+=c.x||0;tx+=c.t||0;}
+  const th=e.modalidad==='hora'?r2(tx*(e.horasJornada||0)):0,u=e.modalidad==='dia'?dias+tx:h+th,base1=r2(u*e.tarifa),ex=x&&e.valorHoraExtra?r2(x*e.valorHoraExtra):0;
+  const inc=tx?(e.modalidad==='dia'?' (incluye '+fmtCant(tx)+(tx===1?' turno extra cubierto)':' turnos extra cubiertos)'):e.horasJornada?' (incluye '+fmtCant(tx)+(tx===1?' turno extra':' turnos extra')+' de '+fmtCant(e.horasJornada)+' h)':' (hay '+fmtCant(tx)+(tx===1?' turno extra':' turnos extra')+' sin horas por jornada cargadas)'):'';
+  return {base:r2(base1+ex),desc:0,faltas:0,lab:null,tx,det:fmtCant(u)+(e.modalidad==='dia'?(u===1?' día':' días'):' h')+inc+' × '+ars(e.tarifa)+(ex?' + '+fmtCant(x)+' h extra × '+ars(e.valorHoraExtra):x?' (hay '+fmtCant(x)+' h extra sin valor cargado)':'')};}
 function liqCorr(e,per,q){return liqFija(e,per,q)||liqVar(e,per);}
 function corrHTML(e,w,liq){if(liq)return '';const L=liqCorr(e,P,e.modalidad==='quincenal'&&P!=='prueba'?w.q:'');if(!L)return '';
-  const nota=L.det?L.det:L.desc?ars(e.tarifa)+' − '+faltasTxt(L):(e.descuentaFaltas&&L.valor?'Sin faltas: cada falta descuenta '+ars(L.valor):'');
+  const nota=L.det?L.det:L.desc?ars(e.tarifa)+' − '+faltasTxt(L)+turnosTxt(L):L.tx?ars(e.tarifa)+turnosTxt(L):(e.descuentaFaltas&&L.valor?'Sin faltas: cada falta descuenta '+ars(L.valor):'');
   return '<span>Corresponde</span><b>'+ars(L.base)+'</b>'+(nota?'<span style="grid-column:1/-1;font-size:12px">'+esc(nota)+'</span>':'');}
-let SELLO='P',VENT=null;const LOCAL={},WQ={};
+let VENT=null;const LOCAL={},WQ={};
 function rangoFechas(a,b){const out=[];for(let d=a;d<=b;d=addDays(d,1))out.push(d);return out;}
 function ventana(){
   if(P==='prueba')return {k:'prueba',dias:rangoFechas(PRUEBA_INI,PRUEBA_FIN),q:''};
@@ -1132,8 +1201,8 @@ async function flushAsis(k){const q=WQ[k];if(!DB)return;if(q.busy){q.dirty=true;
   if(!Object.values(WQ).some(x=>x.busy||x.dirty||x.t)){asisEstado('Guardado');limpiarLocal();}}
 function cerradoDia(iso){if(!CFG.calendario.ok)return false;const [y,m,d]=iso.split('-').map(Number);return !CFG.calendario.dias[new Date(y,m-1,d).getDay()]||(CFG.calendario.cerrados||[]).includes(iso);}
 function wdOf(iso){const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d).getDay();}
-function statsDe(eid,fechas){const d=getDias(eid),st={pres:0,dias:0,F:0,T:0,M:0,X:0,L:0,h:0,x:0};
-  for(const f of fechas){const c=d[f];if(!c)continue;if(c.e){st[c.e]=(st[c.e]||0)+1;if(c.e==='P'||c.e==='T'){st.pres++;st.dias+=1;}if(c.e==='M'){st.pres++;st.dias+=0.5;}}st.h+=c.h||0;st.x+=c.x||0;}return st;}
+function statsDe(eid,fechas){const d=getDias(eid),st={pres:0,dias:0,F:0,T:0,M:0,X:0,L:0,h:0,x:0,t:0};
+  for(const f of fechas){const c=d[f];if(!c)continue;if(c.e){st[c.e]=(st[c.e]||0)+1;if(c.e==='P'||c.e==='T'){st.pres++;st.dias+=1;}if(c.e==='M'){st.pres++;st.dias+=0.5;}}st.h+=c.h||0;st.x+=c.x||0;st.t+=c.t||0;}return st;}
 function valesDia(eid,iso){return S.movpers.filter(m=>m.empleadoId===eid&&m.fecha===iso&&(m.tipo==='vale'||m.tipo==='adelanto'));}
 function celda(e,iso){const c=getDias(e.id)[iso]||{},vs=valesDia(e.id,iso);
   let txt='',cls='';
@@ -1141,26 +1210,59 @@ function celda(e,iso){const c=getDias(e.id)[iso]||{},vs=valesDia(e.id,iso);
   else if(c.h){txt=fmtCant(c.h)+'h';cls='s-ok';}
   const tip=[c.e?ESTADOS[c.e].l:'Sin marcar',c.h?fmtCant(c.h)+' h':'',c.x?'+'+fmtCant(c.x)+' h extra':'',vs.length?'Vale '+ars(sum(vs,m=>m.importe)):'',c.n||''].filter(Boolean).join(' · ');
   return '<button class="cb '+cls+'" data-act="cell" data-e="'+e.id+'" data-d="'+iso+'" aria-label="'+esc(e.nombre+', '+fmtFecha(iso)+': '+tip)+'" title="'+esc(tip)+'">'+txt+(c.x?'<sup>+'+fmtCant(c.x)+'</sup>':'')+(vs.length?'<i>$</i>':'')+(c.n&&!vs.length?'<i>·</i>':'')+'</button>';}
+let ASV=(()=>{try{return localStorage.getItem('kehana.asisVista')==='cal'?'cal':'dia';}catch(e){return 'dia';}})(),ADIA=null,APER=null,ACAL=null;
+const DIAS_L=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],MES_C=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const BOTONES_EST=[['P','✓','Vino'],['F','✗','Faltó'],['M','½','Medio día'],['T','T','Tarde'],['X','Fr','Franco'],['L','Lic','Licencia']];
+function rangoPer(){return P==='prueba'?rangoFechas(PRUEBA_INI,PRUEBA_FIN):rangoFechas(...perRange(P));}
+function diaSel(){const fs=rangoPer();if(APER!==P||!ADIA||!fs.includes(ADIA)){APER=P;const t=todayISO();ADIA=fs.includes(t)?t:(t<fs[0]?fs[0]:fs[fs.length-1]);}return ADIA;}
+function fechaLarga(iso){return DIAS_L[wdOf(iso)]+' '+(+iso.slice(8))+' de '+MESES[+iso.slice(5,7)-1].toLowerCase();}
+function turnoExtra(eid,iso){const e=find('empleados',eid);if(!e)return;const d=JSON.parse(JSON.stringify(getDias(eid))),c=d[iso]||{};
+  if(c.t){delete c.t;}else{c.t=1;if(!c.e||c.e==='F'||c.e==='X'||c.e==='L')c.e='P';if(e.modalidad==='hora'&&c.h==null&&e.horasJornada)c.h=e.horasJornada;}
+  if(Object.keys(c).length)d[iso]=c;else delete d[iso];setDias(eid,d);}
+function resumenQ(e,w){const st=statsDe(e.id,w.dias);return '<span class="aq">'+(w.k==='prueba'?'Prueba':w.k==='mes'?'Mes':w.k==='q1'?'1.ª quincena':'2.ª quincena')+': <b>'+fmtCant(st.dias)+'</b> '+(st.dias===1?'día':'días')+(st.t?' + <b>'+fmtCant(st.t)+'</b> '+(st.t===1?'turno extra':'turnos extra'):'')+' · <b'+(st.F?' class="bad"':'')+'>'+st.F+'</b> '+(st.F===1?'falta':'faltas')+(st.x?' · '+fmtCant(st.x)+' h extra':'')+'</span>';}
+function segHTML(w){return P==='prueba'?'<span class="pill neu">10 al 31/10/2026</span>':'<div class="seg" role="group" aria-label="Días a contar">'+[['q1','1–15'],['q2','16–'+perRange(P)[1].slice(8)],['mes','Mes']].map(([k,l])=>'<button data-act="vent" data-k="'+k+'" aria-pressed="'+(w.k===k)+'">'+l+'</button>').join('')+'</div>';}
+function diaHTML(emps,w){
+  const fs=rangoPer(),iso=diaSel(),ix=fs.indexOf(iso),hoy=todayISO(),cer=cerradoDia(iso);
+  const lun=addDays(iso,-((wdOf(iso)+6)%7)),sem=rangoFechas(lun,addDays(lun,6));
+  const tira='<div class="atira" role="group" aria-label="Semana">'+sem.map(f=>{const dentro=fs.includes(f),marc=emps.filter(e=>(getDias(e.id)[f]||{}).e).length,falt=emps.some(e=>(getDias(e.id)[f]||{}).e==='F');
+    return '<button data-act="adia" data-d="'+(dentro?f:'')+'"'+(dentro?'':' disabled')+' aria-pressed="'+(f===iso)+'" class="'+(f===hoy?'hoy ':'')+(cerradoDia(f)?'cl':'')+'"><span>'+WD[wdOf(f)]+'</span><b>'+(+f.slice(8))+'</b><i class="'+(!marc?'':falt?'bad':marc===emps.length?'ok':'warn')+'"></i></button>';}).join('')+'</div>';
+  const nav='<div class="anav"><button class="btn ghost aflecha" data-act="adia" data-d="'+(fs[ix-1]||'')+'"'+(ix>0?'':' disabled')+' aria-label="Día anterior">‹</button>'+
+    '<label class="afecha" title="Elegir otro día"><b>'+esc(fechaLarga(iso))+'</b><span>'+(iso===hoy?'Hoy':'')+(cer?(iso===hoy?' · ':'')+'Local cerrado':'')+(iso!==hoy&&!cer?'Tocá para elegir otro día':'')+'</span><input type="date" id="adia-pick" min="'+fs[0]+'" max="'+fs[fs.length-1]+'" value="'+iso+'" aria-label="Elegir el día"></label>'+
+    '<button class="btn ghost aflecha" data-act="adia" data-d="'+(fs[ix+1]||'')+'"'+(ix<fs.length-1?'':' disabled')+' aria-label="Día siguiente">›</button></div>';
+  const sinMarca=emps.filter(e=>!(getDias(e.id)[iso]||{}).e).length;
+  const acciones='<div class="between atop">'+(iso!==hoy&&fs.includes(hoy)?'<button class="btn sm" data-act="adia" data-d="'+hoy+'">Ir a hoy</button>':'<span></span>')+(sinMarca?'<button class="btn sm" data-act="atodos" data-d="'+iso+'">✓ Marcar '+(sinMarca===emps.length?'a todos':'al resto')+' como «Vino»</button>':'')+'</div>';
+  const cards=emps.map(e=>{const c=getDias(e.id)[iso]||{},vs=valesDia(e.id,iso),E=c.e?ESTADOS[c.e]:null;
+    return '<div class="acard'+(c.e?' m-'+E.c:'')+'"><div class="between"><div class="anom"><b>'+esc(e.nombre)+'</b><span>'+esc(modLabel(e.modalidad))+'</span></div>'+(E?'<span class="pill '+(E.c==='neu'?'neu':E.c)+'">'+esc(E.l)+'</span>':'<span class="pill neu">Sin marcar</span>')+'</div>'+
+    '<div class="aest" role="group" aria-label="Asistencia de '+esc(e.nombre)+'">'+BOTONES_EST.map(([k,t,l])=>'<button data-act="aest" data-e="'+e.id+'" data-d="'+iso+'" data-k="'+k+'" class="k-'+ESTADOS[k].c+'" aria-pressed="'+(c.e===k)+'"><b>'+t+'</b>'+l+'</button>').join('')+'</div>'+
+    '<div class="aext"><button data-act="aturno" data-e="'+e.id+'" data-d="'+iso+'" class="aturno" aria-pressed="'+(!!c.t)+'"><b>+</b>'+(c.t?'Cubrió turno extra'+(c.t!==1?' ×'+fmtCant(c.t):''):'Cubrió turno extra')+'</button>'+
+    '<button data-act="ahx" data-e="'+e.id+'" data-d="'+iso+'"><b>+1 h</b>'+(c.x?'extra ('+fmtCant(c.x)+' h)':'extra')+'</button>'+
+    '<button data-act="cell" data-e="'+e.id+'" data-d="'+iso+'"><b>✎</b>'+(vs.length?'Vale '+ars(sum(vs,m=>m.importe)):c.n?'Ver nota':'Detalle o vale')+'</button></div>'+
+    resumenQ(e,w)+'</div>';}).join('');
+  return tira+nav+acciones+'<div class="acards">'+cards+'</div>';
+}
+function calHTML(emps,w){
+  if(!ACAL||!emps.some(e=>e.id===ACAL))ACAL=emps[0].id;const e=find('empleados',ACAL),d=getDias(e.id),hoy=todayISO(),st=statsDe(e.id,w.dias);
+  const per='<div class="acalp" role="group" aria-label="Persona">'+emps.map(x=>'<button data-act="acalp" data-e="'+x.id+'" aria-pressed="'+(x.id===ACAL)+'">'+esc(x.nombre.split(' ')[0])+'</button>').join('')+'</div>';
+  const f0=w.dias[0],fin=w.dias[w.dias.length-1],ini=addDays(f0,-((wdOf(f0)+6)%7));let cur=ini,cells='';
+  while(cur<=fin||((wdOf(cur)+6)%7)!==0){const dentro=cur>=f0&&cur<=fin,c=d[cur]||{},vs=dentro?valesDia(e.id,cur):[],E=c.e?ESTADOS[c.e]:null;
+    if(!dentro)cells+='<span class="acel vacio"></span>';
+    else{const tip=[fmtFecha(cur),E?E.l:'Sin marcar',c.t?'cubrió turno extra':'',c.x?'+'+fmtCant(c.x)+' h extra':'',vs.length?'vale '+ars(sum(vs,m=>m.importe)):'',c.n||''].filter(Boolean).join(' · ');
+      cells+='<button class="acel'+(E?' s-'+E.c:'')+(cur===hoy?' hoy':'')+(cerradoDia(cur)?' cl':'')+'" data-act="cell" data-e="'+e.id+'" data-d="'+cur+'" aria-label="'+esc(tip)+'" title="'+esc(tip)+'"><span class="n">'+(+cur.slice(8))+'</span><b>'+(E?(e.modalidad==='hora'&&c.h&&(c.e==='P'||c.e==='T'||c.e==='M')?fmtCant(c.h)+'h':E.t):'')+'</b>'+(c.t?'<i class="t">+T</i>':'')+(c.x?'<i class="x">+'+fmtCant(c.x)+'h</i>':'')+(vs.length?'<i class="v">$</i>':'')+'</button>';}
+    cur=addDays(cur,1);if(cur>fin&&((wdOf(cur)+6)%7)===0)break;}
+  const tot=[['Días',fmtCant(st.dias)],['Turnos extra',fmtCant(st.t)],['Faltas',st.F],['Tardes',st.T],['Medios días',st.M],['Horas extra',fmtCant(st.x)]].map(([l,v])=>'<div><span>'+l+'</span><b>'+v+'</b></div>').join('');
+  return per+'<div class="acal"><div class="acal-h">'+['L','M','M','J','V','S','D'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="acal-g">'+cells+'</div></div>'+
+    '<div class="atot">'+tot+'</div><p class="legend">Tocá un día para marcar qué pasó, cargar horas, una nota o un vale. <b>+T</b> cubrió turno extra · <b>+h</b> horas extra · <b>$</b> vale o adelanto · rayado: local cerrado.</p>';
+}
 function renderPlanilla(){
   const el=$('#planilla');if(!el)return;
-  if(!S.empleados.length){el.innerHTML='<h3>Planilla de asistencia</h3>'+(dbState==='cargando'?'<p class="empty">Cargando…</p>':'<p class="empty">Cuando agregues a tu equipo, acá vas a ver una fila por persona y una columna por día para marcar asistencia, horas extra y vales.</p><div class="actions"><button class="btn pri" data-act="addemp">Agregar persona</button></div>');return;}
-  const prevW=el.querySelector('.board-wrap'),prevSL=prevW?prevW.scrollLeft:null,prevK=el.dataset.k;
-  const w=ventana(),hoy=todayISO(),emps=S.empleados.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre)),hayHora=emps.some(e=>e.modalidad==='hora');
-  const seg=P==='prueba'?'<span class="pill neu">10 al 31/10/2026</span>':'<div class="seg" role="group" aria-label="Días a mostrar">'+[['q1','1–15'],['q2','16–'+perRange(P)[1].slice(8)],['mes','Mes']].map(([k,l])=>'<button data-act="vent" data-k="'+k+'" aria-pressed="'+(w.k===k)+'">'+l+'</button>').join('')+'</div>';
-  const sellos='<div class="stamps" role="group" aria-label="Sello">'+SELLOS.map(([k,t,l])=>'<button class="stamp" data-act="sello" data-k="'+k+'" aria-pressed="'+(SELLO===k)+'"><b>'+t+'</b>'+l+'</button>').join('')+'</div>';
-  const head='<tr><th class="nm">Persona</th>'+w.dias.map(d=>'<th class="'+(cerradoDia(d)?'cl ':'')+(d===hoy?'hoy':'')+'">'+WD[wdOf(d)]+'<b>'+(+d.slice(8))+'</b></th>').join('')+'<th class="tot">Días</th><th class="tot">Faltas</th><th class="tot">Tardes</th>'+(hayHora?'<th class="tot">Horas</th>':'')+'<th class="tot">Extra</th></tr>';
-  const rows=emps.map(e=>{const st=statsDe(e.id,w.dias);
-    return '<tr><td class="nm"><b>'+esc(e.nombre)+'</b><span>'+esc(modLabel(e.modalidad))+'</span></td>'+w.dias.map(d=>'<td class="'+(cerradoDia(d)?'cl':'')+'">'+celda(e,d)+'</td>').join('')+
-    '<td class="tot">'+fmtCant(st.dias)+'</td><td class="tot">'+st.F+'</td><td class="tot">'+st.T+'</td>'+(hayHora?'<td class="tot">'+(e.modalidad==='hora'?fmtCant(st.h):'–')+'</td>':'')+'<td class="tot">'+(st.x?fmtCant(st.x)+' h':'0')+'</td></tr>';}).join('');
-  const sel=SELLOS.find(x=>x[0]===SELLO);
+  if(!S.empleados.length){el.innerHTML='<h3>Planilla de asistencia</h3>'+(dbState==='cargando'?'<p class="empty">Cargando…</p>':'<p class="empty">Cuando agregues a tu equipo, acá vas a marcar cada día quién vino, quién faltó y quién cubrió un turno extra.</p><div class="actions"><button class="btn pri" data-act="addemp">Agregar persona</button></div>');return;}
+  const w=ventana(),emps=S.empleados.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  const tabs='<div class="seg" role="group" aria-label="Formato">'+[['dia','Día por día'],['cal','Calendario']].map(([k,l])=>'<button data-act="asv" data-k="'+k+'" aria-pressed="'+(ASV===k)+'">'+l+'</button>').join('')+'</div>';
   el.innerHTML='<div class="between"><h3>Planilla de asistencia</h3><span class="small muted" id="asis-st">'+esc(ASIS_ST)+'</span></div>'+
-  '<div class="between">'+seg+'<span class="small muted">Sello: <b>'+esc(sel[2])+'</b></span></div>'+sellos+
-  '<div class="board-wrap"><table class="board"><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>'+
-  '<div class="legend"><span>Tocá un día para aplicar el sello. Con el mismo sello, un segundo toque lo quita.</span><span><b class="mono">$</b> vale o adelanto</span><span><b class="mono">+2</b> horas extra</span><span>Rayado: día cerrado</span><span>✎ Detalle: horas, nota y vale de ese día</span></div>';
-  const bw=el.querySelector('.board-wrap'),k=P+w.k;
-  if(prevSL!=null&&prevK===k)bw.scrollLeft=prevSL;else{const t=el.querySelector('th.hoy');if(t)bw.scrollLeft=Math.max(0,t.offsetLeft-el.querySelector('th.nm').offsetWidth-3*42);}
-  el.dataset.k=k;
+    '<div class="between abar">'+tabs+segHTML(w)+'</div>'+(ASV==='cal'?calHTML(emps,w):diaHTML(emps,w));
 }
+document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='adia-pick'&&ev.target.value){ADIA=ev.target.value;APER=P;renderPlanilla();}});
+document.addEventListener('click',ev=>{const p=ev.target.closest&&ev.target.closest('#adia-pick');if(p){try{p.showPicker();}catch(e){}}});
 function scopeDe(e,w){const quinc=e.modalidad==='quincenal'&&w.q;return {quinc,label:P==='prueba'&&e.modalidad==='quincenal'?'Quincena del 19/10 al 31/10/2026':quinc?qLabel(w.q)+' de '+perLabel(P):perLabel(P),movs:S.movpers.filter(m=>m.empleadoId===e.id&&m.periodo===P&&(!quinc||m.quincena===w.q)),fechas:quinc?w.dias:(P==='prueba'?rangoFechas(PRUEBA_INI,PRUEBA_FIN):rangoFechas(...perRange(P)))};}
 function renderCuentas(){
   const el=$('#cuentas');if(!el)return;if(!S.empleados.length){el.innerHTML='';return;}
@@ -1177,7 +1279,7 @@ function renderCuentas(){
     else pill='<span class="pill bad">A pagar '+ars(falta)+'</span>';
     const liqDoc=sc.movs.find(m=>m.tipo==='devengado');
     return '<div class="card cuenta">'+sello+'<div class="between"><h3>'+esc(e.nombre)+'</h3>'+pill+'</div><span class="small muted">'+esc(sc.label)+(e.tarifa!=null?' · '+ars(e.tarifa)+(TARIFA_SUF[e.modalidad]||''):' · tarifa pendiente')+'</span>'+
-    '<span class="small">Días trabajados: <b class="num">'+fmtCant(st.dias)+'</b>'+(L&&L.lab?' de '+L.lab:'')+' · Faltas: <b class="num" style="color:'+(st.F?'var(--bad)':'inherit')+'">'+st.F+'</b>'+(st.T?' · Tardes: <b class="num">'+st.T+'</b>':'')+'</span>'+
+    '<span class="small">Días trabajados: <b class="num">'+fmtCant(st.dias)+'</b>'+(L&&L.lab?' de '+L.lab:'')+' · Faltas: <b class="num" style="color:'+(st.F?'var(--bad)':'inherit')+'">'+st.F+'</b>'+(st.T?' · Tardes: <b class="num">'+st.T+'</b>':'')+(st.t?' · Turnos extra: <b class="num">'+fmtCant(st.t)+'</b>':'')+'</span>'+
     '<div class="fig">'+corrHTML(e,w,liq)+'<span>Liquidado</span><b>'+(liq?ars(liq):'—')+'</b><span>Vales y adelantos</span><b>'+(vales?'−'+ars(vales):ars(0))+'</b><span>Pagado</span><b>'+(pag?'−'+ars(pag):ars(0))+'</b><span style="color:var(--ink);font-weight:600">Falta pagar</span><b style="font-weight:600">'+(liq?ars(Math.max(0,falta)):L?ars(Math.max(0,est)):'—')+'</b></div>'+
     (liq&&falta<-0.009?'<span class="small" style="color:var(--warn)">Recibió '+ars(-falta)+' de más: queda a favor del local.</span>':'')+
     '<div class="actions">'+'<button class="btn sm" data-act="pdf" data-e="'+e.id+'">PDF</button>'+(liqDoc?'<button class="btn sm" data-act="edit" data-col="movpers" data-id="'+liqDoc.id+'">Ver liquidación</button>':'<button class="btn sm pri" data-act="liq" data-e="'+e.id+'">Liquidar</button>')+'<button class="btn sm" data-act="vale" data-e="'+e.id+'">Vale o adelanto</button>'+(liq&&falta>0.009?'<button class="btn sm pri" data-act="pagaremp" data-e="'+e.id+'" data-v="'+r2(falta)+'">Pagar</button>':'')+'</div></div>';}).join('')+'</div>';
@@ -1191,14 +1293,21 @@ function abrirMov(eid,tipo,extra){
   renderPreview('mpers');
 }
 const PLANILLA_ACTS={
-  sello:b=>{SELLO=b.dataset.k;renderPlanilla();},
   vent:b=>{VENT=b.dataset.k;renderPersonal();},
   addemp:()=>{go('personal');openForm('emp');},
-  cell:b=>{const eid=b.dataset.e,iso=b.dataset.d;if(SELLO==='DET'){abrirCelda(eid,iso);return;}aplicarSello(eid,iso);},
+  cell:b=>abrirCelda(b.dataset.e,b.dataset.d),
+  asv:b=>{ASV=b.dataset.k;try{localStorage.setItem('kehana.asisVista',ASV);}catch(e){}renderPlanilla();},
+  adia:b=>{if(b.dataset.d){ADIA=b.dataset.d;APER=P;renderPlanilla();}},
+  aest:b=>aplicarSello(b.dataset.e,b.dataset.d,b.dataset.k),
+  ahx:b=>aplicarSello(b.dataset.e,b.dataset.d,'EXTRA'),
+  aturno:b=>turnoExtra(b.dataset.e,b.dataset.d),
+  acalp:b=>{ACAL=b.dataset.e;renderPlanilla();},
+  atodos:b=>{const iso=b.dataset.d;S.empleados.forEach(e=>{if(!(getDias(e.id)[iso]||{}).e)aplicarSello(e.id,iso,'P');});},
   liq:b=>abrirMov(b.dataset.e,'devengado',(e,w)=>{const sc=scopeDe(e,w),st=statsDe(e.id,sc.fechas);
     if(e.modalidad==='hora')$('#mpers-horas').value=st.h?fmtCant(st.h):'';
-    if(e.modalidad==='dia')$('#mpers-dias').value=st.dias?fmtCant(st.dias):'';
-    $('#mpers-asistencia').value=['Presente '+st.P,st.T?'Tardes '+st.T:'',st.M?'Medias '+st.M:'','Faltas '+st.F,st.L?'Licencias '+st.L:'',st.x?'Horas extra '+fmtCant(st.x):''].filter(Boolean).join(' · ');
+    if(e.modalidad==='hora'&&st.t&&e.horasJornada)$('#mpers-horas').value=fmtCant(r2(st.h+st.t*e.horasJornada));
+    if(e.modalidad==='dia')$('#mpers-dias').value=st.dias+st.t?fmtCant(st.dias+st.t):'';
+    $('#mpers-asistencia').value=['Presente '+st.P,st.T?'Tardes '+st.T:'',st.M?'Medias '+st.M:'','Faltas '+st.F,st.L?'Licencias '+st.L:'',st.t?'Turnos extra cubiertos '+fmtCant(st.t):'',st.x?'Horas extra '+fmtCant(st.x):''].filter(Boolean).join(' · ');
     if(st.x&&e.valorHoraExtra)$('#mpers-extras').value=plain(r2(st.x*e.valorHoraExtra));
     updateForm('mpers');if(e.tarifa!=null)$('#mpers-calc').click();
     const h=$('#mpers-calc-h');if(st.x&&!e.valorHoraExtra)h.textContent+=' Hay '+fmtCant(st.x)+' h extra marcadas: el valor de la hora extra está pendiente, cargá el importe de extras a mano.';}),
@@ -1209,13 +1318,13 @@ const PLANILLA_ACTS={
   cellclose:()=>closeCalc(),
   celldelmov:async b=>{if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tocá de nuevo';return;}if(!DB)return;try{await DB.collection('movpers').doc(b.dataset.id).delete();toast('Vale eliminado');b.closest('.item').remove();}catch(e){toast(dbErr(e));}}
 };
-function aplicarSello(eid,iso){
+function aplicarSello(eid,iso,SELLO){
   const e=find('empleados',eid);if(!e)return;const d=JSON.parse(JSON.stringify(getDias(eid))),c=d[iso]||{};
   if(SELLO==='BORRAR'){delete d[iso];}
   else if(SELLO==='EXTRA'){c.x=(c.x||0)+1;if(!c.e)c.e='P';if(e.modalidad==='hora'&&c.h==null&&e.horasJornada)c.h=e.horasJornada;d[iso]=c;}
-  else if(c.e===SELLO&&!c.x&&!c.n){delete d[iso];}
+  else if(c.e===SELLO&&!c.x&&!c.n&&!c.t){delete d[iso];}
   else{c.e=SELLO;
-    if(SELLO==='F'||SELLO==='X'||SELLO==='L'){delete c.h;delete c.x;}
+    if(SELLO==='F'||SELLO==='X'||SELLO==='L'){delete c.h;delete c.x;delete c.t;}
     else if(e.modalidad==='hora'&&e.horasJornada){c.h=SELLO==='M'?r2(e.horasJornada/2):(c.h&&c.e!=='M'?c.h:e.horasJornada);}
     d[iso]=c;}
   setDias(eid,d);
@@ -1226,7 +1335,7 @@ function abrirCelda(eid,iso){
   const dn=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][wdOf(iso)];
   $('#cell-body').innerHTML='<div class="sheet-h"><h1 id="cell-t">'+esc(e.nombre)+'</h1><button class="btn ghost" data-act="cellclose">Cerrar</button></div><p class="small muted">'+dn+' '+fmtFecha(iso)+(cerradoDia(iso)?' · día cerrado':'')+'</p>'+
   '<div class="chips" role="group" aria-label="Asistencia">'+Object.entries(ESTADOS).map(([k,E])=>'<button type="button" data-act="cellchip" data-k="'+k+'" aria-pressed="'+(c.e===k)+'">'+E.l+'</button>').join('')+'</div>'+
-  '<div class="fgrid"><div class="fld"><label for="cel-h">Horas trabajadas</label><input id="cel-h" inputmode="decimal" value="'+(c.h!=null?fmtCant(c.h):'')+'" placeholder="'+(e.horasJornada?fmtCant(e.horasJornada):'')+'"></div><div class="fld"><label for="cel-x">Horas extra</label><input id="cel-x" inputmode="decimal" value="'+(c.x?fmtCant(c.x):'')+'"></div><div class="fld full"><label for="cel-n">Nota</label><input id="cel-n" value="'+esc(c.n||'')+'" placeholder="Ej. salió 1 h antes, avisó por la falta"></div></div>'+
+  '<div class="fgrid"><div class="fld"><label for="cel-h">Horas trabajadas</label><input id="cel-h" inputmode="decimal" value="'+(c.h!=null?fmtCant(c.h):'')+'" placeholder="'+(e.horasJornada?fmtCant(e.horasJornada):'')+'"></div><div class="fld"><label for="cel-x">Horas extra</label><input id="cel-x" inputmode="decimal" value="'+(c.x?fmtCant(c.x):'')+'"></div><div class="fld"><label for="cel-t">Turnos extra cubiertos</label><input id="cel-t" inputmode="numeric" value="'+(c.t?fmtCant(c.t):'')+'" placeholder="0"><span class="hint">Si cubrió el turno de otra persona. Se paga como un día más.</span></div><div class="fld full"><label for="cel-n">Nota</label><input id="cel-n" value="'+esc(c.n||'')+'" placeholder="Ej. salió 1 h antes, avisó por la falta"></div></div>'+
   '<div class="grp">Vale o adelanto de este día</div>'+
   (vs.length?'<div class="list">'+vs.map(m=>'<div class="item"><div class="between"><span>'+TIPOS_MOV[m.tipo]+(m.medio?' · '+esc(m.medio):'')+'</span><span class="num">'+ars(m.importe)+'</span></div><div class="acts"><button class="btn sm ghost" data-act="celldelmov" data-id="'+m.id+'">Eliminar</button></div></div>').join('')+'</div>':'')+
   '<div class="fgrid"><div class="fld"><label for="cel-vm">Importe</label><input id="cel-vm" inputmode="decimal" placeholder="$ 0"><span class="hint" id="cel-vm-h"></span></div><div class="fld"><label for="cel-vt">Tipo</label><select id="cel-vt"><option value="vale">Vale</option><option value="adelanto">Adelanto</option></select></div><div class="fld"><label for="cel-vmd">Medio</label><select id="cel-vmd"><option value="">Sin informar</option>'+MEDIOS.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select></div></div>'+
@@ -1240,11 +1349,14 @@ async function guardarCelda(){
   const est=($('#cell-body .chips button[aria-pressed="true"]')||{dataset:{}}).dataset.k||'';
   const num=s=>{s=(s||'').trim().replace(',','.');if(!s)return null;const n=parseFloat(s);return isNaN(n)||n<0||n>24?NaN:r2(n);};
   const h=num($('#cel-h').value),x=num($('#cel-x').value),n=$('#cel-n').value.trim(),vm=parseMonto($('#cel-vm').value);
+  const tS=($('#cel-t').value||'').trim().replace(',','.'),t=tS?parseFloat(tS):0;
   if(Number.isNaN(h)||Number.isNaN(x)){err.textContent='Las horas tienen que ser un número entre 0 y 24.';return;}
+  if(isNaN(t)||t<0||t>3){err.textContent='Los turnos extra tienen que ser un número entre 0 y 3.';return;}
+  if(t&&(est==='F'||est==='X'||est==='L')){err.textContent='Si cubrió un turno extra, ese día no puede estar como '+ESTADOS[est].l.toLowerCase()+'.';return;}
   if(vm!=null&&(isNaN(vm)||vm<=0)){err.textContent='El importe del vale tiene que ser mayor que cero.';return;}
   if(vm!=null&&iso<PRUEBA_INI){err.textContent='No se cargan movimientos anteriores al 10/10/2026.';return;}
   const d=JSON.parse(JSON.stringify(getDias(eid))),c={};
-  if(est)c.e=est;if(h!=null)c.h=h;if(x)c.x=x;if(n)c.n=n;
+  if(est)c.e=est;else if(t)c.e='P';if(h!=null)c.h=h;if(x)c.x=x;if(t)c.t=r2(t);if(n)c.n=n;
   if(Object.keys(c).length)d[iso]=c;else delete d[iso];
   if(vm!=null){if(!DB){toast('No se guardó: esta vista no tiene acceso a la base de datos.');return;}
     try{await DB.collection('movpers').doc().set({empleadoId:eid,tipo:$('#cel-vt').value,periodo:P,quincena:e&&e.modalidad==='quincenal'&&P!=='prueba'?(+iso.slice(8)>15?'2':'1'):'',fecha:iso,horas:null,dias:null,asistencia:'',extras:null,importe:vm,medio:$('#cel-vmd').value,nota:'Cargado desde la planilla',creado:Date.now(),editado:Date.now()});}
@@ -1303,17 +1415,19 @@ function pdfPagina(pdf,e,w){
       pdf.rect(x,yy,cw,ch,inR?(c&&c.e?CELL_FILL[c.e]:[255,255,255]):[245,246,248],C_LINE,0.4);
       if(inR){pdf.text(String(+cur.slice(8)),x+1.5,yy+3.6,{size:7,color:C_MUT});
         if(c&&(c.e||c.h)){const t=c.e?(e.modalidad==='hora'&&c.h&&(c.e==='P'||c.e==='T'||c.e==='M')?fmtCant(c.h)+'h':ESTADOS[c.e].t.replace('½','1/2')):fmtCant(c.h)+'h';pdf.text(t,x+cw/2,yy+8.6,{f:'F4',size:11,color:c.e?CELL_TXT[c.e]:CELL_TXT.P,align:'center'});}
-        if(c&&c.x)pdf.text('+'+fmtCant(c.x)+'h',x+cw-1.5,yy+3.6,{f:'F3',size:6.5,color:C_ACC,align:'right'});}
+        if(c&&c.x)pdf.text('+'+fmtCant(c.x)+'h',x+cw-1.5,yy+3.6,{f:'F3',size:6.5,color:C_ACC,align:'right'});
+        if(c&&c.t)pdf.text('+T'+(c.t>1?'x'+fmtCant(c.t):''),x+cw-1.5,yy+ch-1.4,{f:'F4',size:6.5,color:C_ACC,align:'right'});}
       cur=addDays(cur,1);}row++;}
-  y+=row*ch+4.5;pdf.text('P = Presente   T = Tarde   1/2 = Media jornada   F = Falta   Fr = Franco   Lic = Licencia   +h = horas extra',16,y,{size:7,color:C_MUT});
+  y+=row*ch+4.5;pdf.text('P = Presente   T = Tarde   1/2 = Media jornada   F = Falta   Fr = Franco   Lic = Licencia   +h = horas extra   +T = cubrió turno extra',16,y,{size:7,color:C_MUT});
   const fila=(lab,val,yy,bold,big)=>{pdf.text(lab,16,yy,{f:bold?'F2':'F1',size:big?12:9.5});pdf.text(val,194,yy,{f:bold?'F4':'F3',size:big?12:9.5,align:'right'});pdf.line(16,yy+2,194,yy+2,C_LINE,0.4);};
   y+=9;pdf.text('RESUMEN',16,y,{f:'F2',size:8.5,color:C_MUT,cs:1});y+=6;
   fila('Días trabajados',fmtCant(st.dias),y);y+=6.5;fila('Faltas',String(st.F),y);y+=6.5;fila('Tardes',String(st.T),y);y+=6.5;fila('Francos y licencias',String(st.X+st.L),y);y+=6.5;
   if(e.modalidad==='hora'){fila('Horas trabajadas',fmtCant(st.h),y);y+=6.5;}
+  if(st.t){fila('Turnos extra cubiertos',fmtCant(st.t),y);y+=6.5;}
   fila('Horas extra',fmtCant(st.x),y);
   y+=10;pdf.text('LIQUIDACIÓN',16,y,{f:'F2',size:8.5,color:C_MUT,cs:1});y+=6;
   if(liq){fila('Liquidación registrada'+(liqDoc&&liqDoc.asistencia?' ('+liqDoc.asistencia+')':''),ars(liq),y);}
-  else if(L){fila(L.det?L.det:(L.desc?ars(e.tarifa)+' - '+faltasTxt(L):'Sueldo del período'),ars(L.base),y);}
+  else if(L){fila(L.det?L.det:(L.desc?ars(e.tarifa)+' - '+faltasTxt(L)+turnosTxt(L):L.tx?ars(e.tarifa)+turnosTxt(L):'Sueldo del período'),ars(L.base),y);}
   else fila('Sin tarifa cargada','-',y);
   y+=6.5;fila('Vales y adelantos'+(valesL.length?' ('+valesL.map(m=>fmtFecha(m.fecha).slice(0,5)+' '+ars(m.importe)).join(', ')+')':''),vales?'- '+ars(vales):ars(0),y);
   y+=6.5;fila('Pagos realizados',pag?'- '+ars(pag):ars(0),y);
