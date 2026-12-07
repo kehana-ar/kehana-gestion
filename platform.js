@@ -46,12 +46,15 @@
 
   function pedirIngreso() {
     return new Promise(function (resolve) {
+      var recordado = ''; try { recordado = localStorage.getItem('kehana.mail') || ''; } catch (e) { }
       var g = gate('<p>Gestión de ventas, gastos, proveedores y personal.</p>' +
-        '<form id="kh-login" novalidate><div style="display:flex;flex-direction:column;gap:12px">' +
-        '<label>Mail<input id="kh-email" type="email" autocomplete="username" inputmode="email" required></label>' +
-        '<label>Contraseña<input id="kh-pass" type="password" autocomplete="current-password" required></label>' +
+        '<form id="kh-login" novalidate autocomplete="off"><div style="display:flex;flex-direction:column;gap:12px">' +
+        (recordado ? '<p id="kh-quien" style="margin:0">Entrás como <b>' + esc(recordado) + '</b> · <a href="#" id="kh-otro" style="color:#1F3D2B;font-weight:600">Usar otro mail</a></p>' : '') +
+        '<label id="kh-email-l"' + (recordado ? ' hidden' : '') + '>Mail<input id="kh-email" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="email" required value="' + esc(recordado) + '"></label>' +
+        '<label>Contraseña<input id="kh-pass" type="password" autocomplete="off" required></label>' +
         '<span class="err" id="kh-err"></span><button type="submit" id="kh-go">Entrar</button></div></form>');
-      var f = g.querySelector('#kh-login');
+      var f = g.querySelector('#kh-login'), otro = g.querySelector('#kh-otro');
+      if (otro) otro.addEventListener('click', function (ev) { ev.preventDefault(); g.querySelector('#kh-quien').remove(); g.querySelector('#kh-email-l').hidden = false; g.querySelector('#kh-email').value = ''; });
       f.addEventListener('submit', async function (ev) {
         ev.preventDefault();
         var email = g.querySelector('#kh-email').value.trim(), pass = g.querySelector('#kh-pass').value, err = g.querySelector('#kh-err'), btn = g.querySelector('#kh-go');
@@ -60,11 +63,12 @@
         try {
           var r = await sb.auth.signInWithPassword({ email: email, password: pass });
           if (r.error) { err.textContent = /invalid/i.test(r.error.message) ? 'Mail o contraseña incorrectos.' : 'No se pudo entrar: ' + r.error.message; return; }
+          try { localStorage.setItem('kehana.mail', email); } catch (e) { }
           resolve(r.data.session);
         } catch (e) { err.textContent = 'Sin conexión. Revisá internet y probá de nuevo.'; }
         finally { btn.disabled = false; btn.textContent = 'Entrar'; }
       });
-      setTimeout(function () { var i = g.querySelector('#kh-email'); if (i) i.focus(); }, 50);
+      /* sin foco automático: en iPhone abría solo el llavero (Face ID / llave de acceso) y la pantalla se trababa */
     });
   }
 
@@ -75,6 +79,7 @@
     var s = (await sb.auth.getSession()).data.session;
     if (!s) s = await pedirIngreso();
     EMAIL = (s && s.user && s.user.email) || '';
+    if (EMAIL) { try { localStorage.setItem('kehana.mail', EMAIL); } catch (e) { } }
     var m = await sb.from('miembros').select('user_id').eq('user_id', s.user.id).maybeSingle();
     if (m.error || !m.data) {
       gate('<p>Entraste como <b>' + esc(EMAIL) + '</b>, pero este usuario todavía no está habilitado para ver los datos de KEHANA.</p>' +
