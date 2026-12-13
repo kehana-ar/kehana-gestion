@@ -303,24 +303,28 @@
   /* ---------------- actualización sola ----------------
      En iPhone la app instalada queda en pausa y no se recarga al volver.
      Al volver a la app (y cada 5 minutos) se fija si hay una versión nueva
-     publicada y, si no estás cargando nada, se recarga sola. */
+     publicada y muestra el aviso «Actualizar». */
   var VER_INI = null;
   function versionPublicada() {
     return fetch('sw.js?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; })
       .then(function (t) { var m = /VERSION\s*=\s*'([^']+)'/.exec(t || ''); return m ? m[1] : null; }).catch(function () { return null; });
   }
-  function ocupado() {
-    var sc = document.getElementById('scrim'), a = document.activeElement;
-    return (sc && !sc.hidden) || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value);
+  function avisoVersion() {
+    if (document.getElementById('kh-nueva')) return;
+    var d = document.createElement('div'); d.id = 'kh-nueva'; d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:200;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 14px;border-radius:14px;background:#1F3D2B;color:#fff;font:600 14px Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:560px;margin:0 auto';
+    d.innerHTML = '<span>Hay una versión nueva de la app</span><button type="button" style="border:0;border-radius:999px;padding:9px 16px;background:#fff;color:#1F3D2B;font:700 14px Inter,system-ui,sans-serif;cursor:pointer">Actualizar</button>';
+    d.querySelector('button').addEventListener('click', function () { location.reload(); });
+    document.body.appendChild(d);
   }
   function revisarVersion() {
     if (document.visibilityState === 'hidden') return;
     versionPublicada().then(function (v) {
       if (!v) return;
       if (!VER_INI) { VER_INI = v; return; }
-      if (v !== VER_INI && !ocupado()) {
+      if (v !== VER_INI) {
         try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }); } catch (e) { }
-        location.reload();
+        avisoVersion();
       }
     });
   }

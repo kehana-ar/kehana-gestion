@@ -2038,9 +2038,9 @@ function renderCart(){
   const tot=T.total<0?'Devolver al cliente':T.total===0&&cambio?'Sin diferencia':'Total';
   el.innerHTML='<div class="card-h"><h3>'+esc(tit)+'</h3>'+(CART.items.length||cambio?'<button class="btn sm ghost" type="button" data-act="posvaciar">'+(cambio?'Cancelar cambio':'Vaciar')+'</button>':'')+'</div>'+body+
     (T.uds?'<div class="cdesc"><label for="pos-desc">Descuento</label><div class="hstack"><input id="pos-desc" inputmode="decimal" placeholder="0" value="'+esc(descI)+'"><div class="seg sm"><button type="button" data-act="posdt" data-k="$" aria-pressed="'+(CART.desc.t!=='%')+'">$</button><button type="button" data-act="posdt" data-k="%" aria-pressed="'+(CART.desc.t==='%')+'">%</button></div></div></div>':'')+
-    '<div class="ctot">'+(T.desc||T.vuelve?'<div><span>Subtotal</span><span class="num">'+ars(T.sub)+'</span></div>':'')+(T.desc?'<div><span>Descuento</span><span class="num">−'+ars(T.desc)+'</span></div>':'')+(T.vuelve?'<div><span>Vuelve al local</span><span class="num">−'+ars(T.vuelve)+'</span></div>':'')+
+    (!CART.items.length&&!cambio?'':'<div class="ctot">'+(T.desc||T.vuelve?'<div><span>Subtotal</span><span class="num">'+ars(T.sub)+'</span></div>':'')+(T.desc?'<div><span>Descuento</span><span class="num">−'+ars(T.desc)+'</span></div>':'')+(T.vuelve?'<div><span>Vuelve al local</span><span class="num">−'+ars(T.vuelve)+'</span></div>':'')+
     '<div class="big"><span>'+tot+'</span><span class="num">'+ars(Math.abs(T.total))+'</span></div></div>'+
-    '<button class="btn pri cobrar" type="button" data-act="poscobrar"'+(CART.items.length?'':' disabled')+'>'+(T.total>0?'Cobrar '+ars(T.total):T.total<0?'Devolver '+ars(-T.total):'Confirmar cambio')+'</button>';
+    '<button class="btn pri cobrar" type="button" data-act="poscobrar"'+(CART.items.length?'':' disabled')+'>'+(T.total>0?'Cobrar '+ars(T.total):T.total<0?'Devolver '+ars(-T.total):cambio?'Confirmar cambio':'Cobrar')+'</button>');
   const f=$('#pos-float');if(f){f.hidden=!CART.items.length||innerWidth>=900||CART_VISIBLE;f.innerHTML='<span>'+(T.uds+T.udsV)+(T.uds+T.udsV===1?' prenda':' prendas')+'</span><b>'+ars(Math.abs(T.total))+'</b><span class="go">Ver y cobrar ↓</span>';}
 }
 function devolviblesDe(t){
