@@ -534,6 +534,14 @@ details.card>summary::-webkit-details-marker{display:none}
   #print-area .lbl{break-inside:avoid;page-break-inside:avoid}
   @page{margin:8mm}
 }
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;gap:2px;padding:4px 4px 4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-weight:600;font-size:14px}
+.tag button{border:0;background:none;width:28px;height:28px;border-radius:50%;font-size:17px;cursor:pointer;color:var(--muted)}
+.tag button:hover{background:var(--soft);color:var(--bad)}
+.crow{display:flex;flex-direction:column;gap:8px}
+.crow .hstack{flex-wrap:nowrap}.crow input{flex:1;min-width:0}
+.mx.mxin td{padding:3px}
+.mx.mxin input{width:64px;min-height:40px;text-align:center;padding:6px;font-size:16px}
 
 /* sello «Powered by Netlify» (plan gratis): se deja lugar para que no tape la barra ni los botones */
 body.con-sello nav.bot{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 62px)}
@@ -1284,7 +1292,7 @@ const EXPORTS={
   asistencia:()=>['kehana-asistencia.csv',csv(['Persona','Período','Fecha','Estado','Horas','Horas extra','Turnos extra cubiertos','Nota'],S.asistencia.flatMap(a=>{const e=find('empleados',a.empleadoId);return Object.keys(a.dias||{}).sort().map(d=>{const c=a.dias[d];return [e?e.nombre:'',perLabel(a.periodo),fmtFecha(d),c.e?ESTADOS[c.e].l:'',c.h,c.x,c.t||'',c.n||''];});}))],
   recepciones:()=>['kehana-recepciones.csv',csv(['Fecha','Proveedor','Comprobante','Importe','Prendas','Estado','Compra vinculada','Observaciones'],S.recepciones.map(r=>{const c=find('compras',r.compraId);return [fmtFecha(r.fecha),r.proveedor,r.comprobante,r.importe,r.cantidad,r.estado,c?c.proveedor+' '+(c.comprobante||''):'',r.obs];}))],
   tickets:()=>['kehana-tickets.csv',csv(['Número','Fecha','Hora','Tipo','Producto','Talle','Color','Cantidad','Precio','Importe','Descuento del ticket','Total del ticket','Efectivo','Transferencia','Tarjeta','Otros','Cliente','Anulado'],S.tickets.slice().sort((a,b)=>(a.numero||0)-(b.numero||0)).flatMap(t=>t.items.map(i=>[t.numero,fmtFecha(t.fecha),t.hora,t.tipo,i.n,i.t,i.co,i.c,i.pu,r2(i.c*i.pu),t.desc||0,t.total,(t.pagos||{}).efectivo,(t.pagos||{}).transferencia,(t.pagos||{}).tarjeta,(t.pagos||{}).otros,t.cliente||'',t.anulado?'Sí':''])))],
-  stock:()=>['kehana-stock-'+todayISO()+'.csv',csv(['Producto','Categoría','Talle','Color','Código','Stock','Precio','Costo','Aviso con'],prodActivos().flatMap(p=>varsDe(p).map(v=>[p.nombre,p.categoria||'',v.talle||'',v.color||'',v.codigo||'',stockDe(p.id,v.id),p.precio,p.costo,minimoDe(p)])))],
+  stock:()=>['kehana-stock-'+todayISO()+'.csv',csv(['Producto','SKU','SKU talle y color','Categoría','Talle','Color','Código de barras','Stock','Precio','Costo','Aviso con'],prodActivos().flatMap(p=>varsDe(p).map(v=>[p.nombre,p.sku||'',varSku(p,v),p.categoria||'',v.talle||'',v.color||'',v.codigo||'',stockDe(p.id,v.id),p.precio,p.costo,minimoDe(p)])))],
   personal:()=>['kehana-personal.csv',csv(['Persona','Modalidad','Tipo','Período','Quincena','Fecha','Horas','Días','Asistencia','Extras','Importe','Medio'],S.movpers.map(m=>{const e=find('empleados',m.empleadoId);return [e?e.nombre:'',e?modLabel(e.modalidad):'',m.tipo,perLabel(m.periodo),qLabel(m.quincena),m.fecha?fmtFecha(m.fecha):'',m.horas,m.dias,m.asistencia,m.extras,m.importe,m.medio];}))]
 };
 function renderRespaldo(){
@@ -1945,12 +1953,12 @@ function eanSVG(c){
 }
 function buscarCodigo(code){
   const c=String(code||'').trim();if(!c)return null;const cl=nrm(c);
-  for(const p of S.productos){if(p.baja)continue;for(const v of varsDe(p))if(v.codigo&&nrm(v.codigo)===cl)return {p,v};}
+  for(const p of S.productos){if(p.baja)continue;for(const v of varsDe(p))if((v.codigo&&nrm(v.codigo)===cl)||(p.sku&&nrm(varSku(p,v))===cl))return {p,v};}
   return null;
 }
 function buscarProds(q){
   const t=nrm(q).trim();if(!t)return [];const ws=t.split(/\s+/);
-  return prodActivos().filter(p=>{const h=nrm([p.nombre,p.categoria,p.ref,(p.variantes||[]).map(v=>v.codigo+' '+v.talle+' '+v.color).join(' ')].join(' '));return ws.every(w=>h.includes(w));}).slice(0,30);
+  return prodActivos().filter(p=>{const h=nrm([p.nombre,p.categoria,p.ref,p.sku,(p.variantes||[]).map(v=>v.codigo+' '+v.talle+' '+v.color+' '+varSku(p,v)).join(' ')].join(' '));return ws.every(w=>h.includes(w));}).slice(0,30);
 }
 
 /* ---------- escáner con la cámara ---------- */
@@ -2012,7 +2020,7 @@ function agregarAlCarrito(p,v,signo){
 function lineaInfo(i){const p=find('productos',i.p),v=varDe(p,i.v);return {p,v,n:p?p.nombre:'(producto borrado)',l:varLabel(v)};}
 
 let POS_Q='';
-function varsQ(p,q){const ws=nrm(q).trim().split(/\s+/),pt=nrm([p.nombre,p.categoria,p.ref].join(' '));const r=varsDe(p).filter(v=>{const h=pt+' '+nrm([v.talle,v.color,v.codigo].join(' '));return ws.every(w=>h.includes(w));});return r.length?r:varsDe(p);}
+function varsQ(p,q){const ws=nrm(q).trim().split(/\s+/),pt=nrm([p.nombre,p.categoria,p.ref,p.sku].join(' '));const r=varsDe(p).filter(v=>{const h=pt+' '+nrm([v.talle,v.color,v.codigo,varSku(p,v)].join(' '));return ws.every(w=>h.includes(w));});return r.length?r:varsDe(p);}
 function renderPosRes(){
   const el=$('#pos-res');if(!el)return;const q=POS_Q.trim();
   if(!q){el.innerHTML='';el.hidden=true;return;}el.hidden=false;
@@ -2257,7 +2265,7 @@ function renderStockList(){
   el.innerHTML=ps.map(p=>{
     const vs=varsDe(p),ts=[...new Set(vs.map(v=>v.talle||''))],cs=[...new Set(vs.map(v=>v.color||''))],mn=minimoDe(p),tot=stockProd(p);
     const celda=(t,c)=>{const v=vs.find(x=>(x.talle||'')===t&&(x.color||'')===c);if(!v)return '<td class="na">·</td>';const s=stockDe(p.id,v.id);return '<td class="'+(s<=0?'s0':s<=mn?'sb':'')+'">'+s+'</td>';};
-    return '<div class="prod"><div class="between"><div class="pres-n"><b>'+esc(p.nombre)+'</b><span>'+esc([p.categoria,ars(p.precio),p.costo>0?'costo '+ars(p.costo):''].filter(Boolean).join(' · '))+'</span></div><span class="pill '+(tot<=0?'bad':vs.some(v=>stockDe(p.id,v.id)<=mn)?'pend':'ok')+'">'+tot+(tot===1?' prenda':' prendas')+'</span></div>'+
+    return '<div class="prod"><div class="between"><div class="pres-n"><b>'+esc(p.nombre)+'</b><span>'+esc([p.sku,p.categoria,ars(p.precio),p.costo>0?'costo '+ars(p.costo):''].filter(Boolean).join(' · '))+'</span></div><span class="pill '+(tot<=0?'bad':vs.some(v=>stockDe(p.id,v.id)<=mn)?'pend':'ok')+'">'+tot+(tot===1?' prenda':' prendas')+'</span></div>'+
       '<div class="mxw"><table class="mx"><thead><tr><th></th>'+cs.map(c=>'<th>'+esc(c||'—')+'</th>').join('')+'</tr></thead><tbody>'+ts.map(t=>'<tr><th>'+esc(t||'Único')+'</th>'+cs.map(c=>celda(t,c)).join('')+'</tr>').join('')+'</tbody></table></div>'+
       '<div class="acts"><button class="btn sm" type="button" data-act="stmx" data-k="ingreso" data-p="'+p.id+'">+ Ingreso</button><button class="btn sm" type="button" data-act="stmx" data-k="ajuste" data-p="'+p.id+'">Corregir conteo</button><button class="btn sm" type="button" data-act="stlab" data-p="'+p.id+'">Etiquetas</button><button class="btn sm" type="button" data-act="stedit" data-p="'+p.id+'">Editar</button></div></div>';}).join('');
 }
@@ -2279,51 +2287,104 @@ function renderMovs(){
 }
 
 /* ---------- producto: alta y edición ---------- */
-let PE=null;
+
+/* SKU: código propio del producto; cada talle y color suma su parte (ej. REM-001-M-NEG) */
+const sinTilde=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'');
+function skuAuto(nombre){const base=(sinTilde(nombre).toUpperCase().replace(/[^A-Z]/g,'')+'XXX').slice(0,3);let n=1;const usados=new Set(S.productos.map(p=>p.sku));while(usados.has(base+'-'+String(n).padStart(3,'0')))n++;return base+'-'+String(n).padStart(3,'0');}
+function abrev(x){const t=sinTilde(x).toUpperCase().replace(/[^A-Z0-9]/g,'');return /^\d+$/.test(t)?t:t.slice(0,3);}
+function varSku(p,v){return p&&p.sku?[p.sku,v&&v.talle?abrev(v.talle):'',v&&v.color?abrev(v.color):''].filter(Boolean).join('-'):'';}
+const partir=s=>String(s||'').split(/\s*(?:,|;|\/|\n|\s+y\s+|\s+e\s+)\s*/i).map(x=>x.trim()).filter(Boolean);
+const cap=x=>x?x.charAt(0).toUpperCase()+x.slice(1):x;
+
+let PE=null,PEST=null;
 function editorProducto(p){
-  PE=p?p.id:null;const ts=p?[...new Set(varsDe(p).map(v=>v.talle).filter(Boolean))]:[],cs=p?[...new Set(varsDe(p).map(v=>v.color).filter(Boolean))]:[];
+  PE=p?p.id:null;
+  const vs=p?varsDe(p):[];
+  PEST={t:[...new Set(vs.map(v=>v.talle).filter(Boolean))],c:[...new Set(vs.map(v=>v.color).filter(Boolean))],q:{},cod:{}};
+  if(!PEST.c.length)PEST.c=[''];
+  for(const v of vs){const k=(v.talle||'')+'|'+(v.color||'');PEST.q[k]=String(stockDe(p.id,v.id));PEST.cod[k]=v.codigo||'';}
   const cats=[...new Set(S.productos.map(x=>x.categoria).filter(Boolean))];
-  xsheet('<div class="sheet-h"><div><h1>'+(p?'Editar producto':'Producto nuevo')+'</h1><p class="small muted">Cada combinación de talle y color tiene su propio stock y su código.</p></div><button class="btn ghost" type="button" data-act="xclose">Cerrar</button></div>'+
-    '<div class="fgrid"><div class="fld full"><label for="pe-n">Nombre</label><input id="pe-n" autocomplete="off" value="'+esc(p?p.nombre:'')+'" placeholder="Ej: Remera lino oversize"></div>'+
+  xsheet('<div class="sheet-h"><div><h1>'+(p?'Editar producto':'Producto nuevo')+'</h1><p class="small muted">Poné los talles y cada color en su renglón. Abajo cargás cuántas hay de cada talle en cada color.</p></div><button class="btn ghost" type="button" data-act="xclose">Cerrar</button></div>'+
+    '<div class="fgrid"><div class="fld full"><label for="pe-n">Nombre</label><input id="pe-n" autocomplete="off" value="'+esc(p?p.nombre:'')+'" placeholder="Ej: Remera básica"></div>'+
+    '<div class="fld"><label for="pe-sku">SKU (código del producto)</label><input id="pe-sku" autocomplete="off" autocapitalize="characters" value="'+esc(p?p.sku||'':'')+'" placeholder="Se arma solo si lo dejás vacío"><span class="hint" id="pe-sku-h"></span></div>'+
     '<div class="fld"><label for="pe-cat">Categoría</label><input id="pe-cat" list="dl-cat" autocomplete="off" value="'+esc(p?p.categoria||'':'')+'" placeholder="Ej: Remeras"><datalist id="dl-cat">'+cats.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist></div>'+
-    '<div class="fld"><label for="pe-ref">Artículo del proveedor (opcional)</label><input id="pe-ref" autocomplete="off" value="'+esc(p?p.ref||'':'')+'"></div>'+
+    '<div class="fld full"><label for="pe-ref">Artículo del proveedor (opcional)</label><input id="pe-ref" autocomplete="off" value="'+esc(p?p.ref||'':'')+'"></div>'+
     '<h4 class="fld full">Precio</h4>'+
     '<div class="fld"><label for="pe-costo">Costo por prenda (opcional)</label><input id="pe-costo" inputmode="decimal" value="'+(p&&p.costo?plain(p.costo):'')+'"><span class="hint" id="pe-sug"></span></div>'+
-    '<div class="fld"><label for="pe-precio">Precio de venta</label><input id="pe-precio" inputmode="decimal" value="'+(p&&p.precio?plain(p.precio):'')+'"><span class="hint" id="pe-mar"></span></div>'+
-    '<h4 class="fld full">Talles y colores</h4>'+
-    '<div class="fld full"><label for="pe-t">Talles, separados por coma</label><input id="pe-t" autocomplete="off" value="'+esc(ts.join(', '))+'" placeholder="S, M, L, XL"><div class="chips">'+[['XS, S, M, L, XL','Letras'],['36, 38, 40, 42, 44, 46','Números'],['Único','Talle único']].map(([v,l])=>'<button type="button" class="btn sm" data-act="pet" data-v="'+v+'">'+l+'</button>').join('')+'</div></div>'+
-    '<div class="fld full"><label for="pe-c">Colores, separados por coma (vacío si es uno solo)</label><input id="pe-c" autocomplete="off" value="'+esc(cs.join(', '))+'" placeholder="Negro, Blanco, Arena"></div>'+
+    '<div class="fld"><label for="pe-precio">Precio de venta</label><input id="pe-precio" inputmode="decimal" value="'+(p&&p.precio?plain(p.precio):'')+'"><span class="hint" id="pe-mar"></span></div></div>'+
+    '<h3>Talles</h3><div id="pe-tl" class="tags"></div><div class="hstack posq"><input id="pe-tin" autocomplete="off" placeholder="Escribí un talle y tocá Agregar (ej: M)" enterkeyhint="done"><button class="btn" type="button" data-act="petadd">Agregar</button></div>'+
+    '<div class="chips">'+[['XS, S, M, L, XL','Letras XS a XL'],['36, 38, 40, 42, 44, 46','Números 36 a 46'],['Único','Talle único']].map(([v,l])=>'<button type="button" class="btn sm" data-act="pet" data-v="'+v+'">'+l+'</button>').join('')+'</div>'+
+    '<h3>Colores</h3><div id="pe-cl" class="crow"></div><button class="btn sm" type="button" data-act="pecadd">+ Agregar color</button>'+
+    '<h3>Stock por talle y color</h3><p class="small muted" id="pe-mxh"></p><div id="pe-mx" class="mxw"></div><div id="pe-quita"></div>'+
+    '<details class="cli"><summary>Códigos de barras (opcional)</summary><p class="small muted">La app arma uno para cada talle y color y lo imprime en la etiqueta. Si la prenda ya trae código del proveedor, escribilo acá.</p><div id="pe-cod" class="inis"></div></details>'+
     '<div class="fld"><label for="pe-min">Avisar cuando queden</label><input id="pe-min" inputmode="numeric" value="'+(p&&p.minimo!=null?p.minimo:1)+'"><span class="hint">prendas o menos de un talle y color</span></div>'+
-    '<div class="fld full" id="pe-ini-w"></div></div>'+
     '<span class="err" id="pe-err" role="alert"></span><div class="hstack"><button class="btn pri" type="button" data-act="pesave">'+(p?'Guardar cambios':'Guardar producto')+'</button>'+(p?'<button class="btn danger" type="button" data-act="pebaja">Dar de baja</button>':'')+'</div>');
-  peUpd();
+  peRender();peUpd();
 }
-function peCombos(){const ts=lista($('#pe-t').value),cs=lista($('#pe-c').value),T=ts.length?ts:[''],C=cs.length?cs:[''];const r=[];for(const t of T)for(const c of C)r.push([t,c]);return r;}
+function peLeer(){ // guarda lo escrito antes de volver a dibujar
+  $$('#pe-cl input').forEach((i,ix)=>{PEST.c[ix]=i.value.trim();});
+  $$('#pe-mx input').forEach(i=>{PEST.q[i.dataset.k]=i.value.trim();});
+  $$('#pe-cod input').forEach(i=>{PEST.cod[i.dataset.k]=i.value.trim();});
+}
+function peColores(){const out=[];for(const c of PEST.c)for(const x of partir(c))if(!out.some(o=>nrm(o)===nrm(x)))out.push(cap(x));return out;}
+function peCombos(){const T=PEST.t.length?PEST.t:[''],cs=peColores(),C=cs.length?cs:[''];const r=[];for(const t of T)for(const c of C)r.push([t,c]);return r;}
+function peRender(){
+  $('#pe-tl').innerHTML=PEST.t.length?PEST.t.map((t,ix)=>'<span class="tag">'+esc(t)+'<button type="button" data-act="petdel" data-i="'+ix+'" aria-label="Quitar talle '+esc(t)+'">×</button></span>').join(''):'<span class="small muted">Sin talles: se toma como talle único.</span>';
+  $('#pe-cl').innerHTML=PEST.c.map((c,ix)=>'<div class="hstack"><input data-i="'+ix+'" value="'+esc(c)+'" autocomplete="off" placeholder="'+(ix===0?'Ej: Negro':'Otro color')+'" aria-label="Color '+(ix+1)+'">'+(partir(c).length>1?'<button class="btn sm pri" type="button" data-act="pecsep" data-i="'+ix+'">Separar</button>':'')+'<button class="btn sm ghost" type="button" data-act="pecdel" data-i="'+ix+'" aria-label="Quitar color">Quitar</button></div>'+(partir(c).length>1?'<p class="small muted" style="margin:-2px 0 4px">Parecen '+partir(c).length+' colores en un renglón. Tocá «Separar» para poner cada uno en el suyo.</p>':'')).join('');
+  peMatriz();
+}
+function peMatriz(){
+  const T=PEST.t.length?PEST.t:[''],cs=peColores(),C=cs.length?cs:[''],old=PE?find('productos',PE):null;
+  $('#pe-mxh').textContent=PE?'Está cargado lo que hay hoy. Si cambiás un número, se corrige el stock.':'Lo que ya tenés en el local (podés dejar vacío y cargarlo después con un ingreso).';
+  $('#pe-mx').innerHTML='<table class="mx mxin"><thead><tr><th></th>'+C.map(c=>'<th>'+esc(c||'Color único')+'</th>').join('')+'</tr></thead><tbody>'+
+    T.map(t=>'<tr><th>'+esc(t||'Único')+'</th>'+C.map(c=>{const k=t+'|'+c;return '<td><input inputmode="numeric" data-k="'+esc(k)+'" value="'+esc(PEST.q[k]||'')+'" placeholder="0" aria-label="'+esc((t||'Único')+' '+(c||''))+'"></td>';}).join('')+'</tr>').join('')+'</tbody></table>';
+  $('#pe-cod').innerHTML=peCombos().map(([t,c])=>{const k=t+'|'+c;return '<label class="ini"><span>'+esc([t,c].filter(Boolean).join(' · ')||'Único')+'</span><input data-k="'+esc(k)+'" value="'+esc(PEST.cod[k]||'')+'" placeholder="Se arma solo" inputmode="numeric" autocomplete="off"></label>';}).join('');
+  const q=$('#pe-quita');
+  if(old){const keys=new Set(peCombos().map(([t,c])=>t+'|'+c));const fuera=varsDe(old).filter(v=>!keys.has((v.talle||'')+'|'+(v.color||''))&&stockDe(old.id,v.id)!==0);
+    q.innerHTML=fuera.length?'<div class="alert warn">Estas combinaciones ya no están en la lista y tenían stock: '+fuera.map(v=>esc(varLabel(v))+' ('+stockDe(old.id,v.id)+')').join(', ')+'. Al guardar quedan en 0. Cargá arriba las cantidades correctas de cada color.</div>':'';}
+  else q.innerHTML='';
+}
 function peUpd(){
   const c=parseMonto($('#pe-costo').value),pr=parseMonto($('#pe-precio').value),m=CFG.margen;
   $('#pe-sug').innerHTML=c>0&&m>=0&&m<100?'Con '+pct(m)+' de margen: <button class="linkbtn" type="button" data-act="pesug" data-v="'+r2(c/(1-m/100))+'">'+ars(c/(1-m/100))+'</button>':'';
   $('#pe-mar').textContent=c>0&&pr>0?'Margen: '+pct((pr-c)/pr*100)+' · ganás '+ars(pr-c)+' por prenda':'';
-  const w=$('#pe-ini-w');if(PE){w.innerHTML='';return;}
-  const cb=peCombos();const prev={};$$('#pe-ini-w input').forEach(i=>prev[i.dataset.k]=i.value);
-  w.innerHTML='<label>Stock que ya tenés (opcional)</label><div class="inis">'+cb.map(([t,c])=>{const k=t+'|'+c;return '<label class="ini"><span>'+esc([t,c].filter(Boolean).join(' · ')||'Único')+'</span><input inputmode="numeric" data-k="'+esc(k)+'" value="'+esc(prev[k]||'')+'" placeholder="0"></label>';}).join('')+'</div>';
+  const sk=$('#pe-sku').value.trim(),n=$('#pe-n').value.trim(),h=$('#pe-sku-h');
+  h.textContent=sk?'Ej. de un talle: '+[sk.toUpperCase(),PEST.t[0]?abrev(PEST.t[0]):'',peColores()[0]?abrev(peColores()[0]):''].filter(Boolean).join('-'):n?'Se va a usar '+skuAuto(n):'';
 }
-document.addEventListener('input',ev=>{const id=ev.target&&ev.target.id;if(id==='pe-costo'||id==='pe-precio'||id==='pe-t'||id==='pe-c')peUpd();});
+document.addEventListener('input',ev=>{const t=ev.target;if(!t)return;const id=t.id;
+  if(id==='pe-costo'||id==='pe-precio'||id==='pe-sku'||id==='pe-n')peUpd();
+  if(t.closest&&t.closest('#pe-cl')){PEST.c[+t.dataset.i]=t.value;peLeer();clearTimeout(peMatriz._t);peMatriz._t=setTimeout(()=>{const a=document.activeElement;peMatriz();peUpd();if(a&&a.isConnected)a.focus();},350);}
+});
+document.addEventListener('focusout',ev=>{const t=ev.target;if(t&&t.closest&&t.closest('#pe-cl')){const ps=partir(t.value);if(ps.length>1){peLeer();const ix=+t.dataset.i;PEST.c.splice(ix,1,...ps.map(cap));peRender();peUpd();toast('Separé los colores en renglones');}}});
+document.addEventListener('keydown',ev=>{if(ev.target&&ev.target.id==='pe-tin'&&ev.key==='Enter'){ev.preventDefault();POS_ACTS.petadd();}});
 async function guardarProducto(b){
+  peLeer();
   const err=$('#pe-err'),n=$('#pe-n').value.trim(),pr=parseMonto($('#pe-precio').value),co=parseMonto($('#pe-costo').value),mn=parseInt($('#pe-min').value,10);
   if(!n){err.textContent='Escribí el nombre del producto.';return;}
   if(pr==null||isNaN(pr)||pr<=0){err.textContent='Escribí el precio de venta.';return;}
   if(co!=null&&(isNaN(co)||co<0)){err.textContent='El costo tiene que ser un número.';return;}
-  const cb=peCombos();if(cb.length>120){err.textContent='Son demasiadas combinaciones ('+cb.length+'). Revisá los talles y colores.';return;}
-  const old=PE?find('productos',PE):null;let serial=maxSerial();
+  const cb=peCombos();if(cb.length>150){err.textContent='Son demasiadas combinaciones ('+cb.length+'). Revisá los talles y colores.';return;}
+  const old=PE?find('productos',PE):null;
+  let sku=$('#pe-sku').value.trim().toUpperCase();if(!sku)sku=old&&old.sku?old.sku:skuAuto(n);
+  const otroSku=S.productos.find(x=>x.id!==PE&&!x.baja&&x.sku&&x.sku.toUpperCase()===sku);if(otroSku){err.textContent='El SKU '+sku+' ya lo usa «'+otroSku.nombre+'».';return;}
+  const codUsados={};for(const x of S.productos)if(x.id!==PE)for(const v of x.variantes||[])if(v.codigo)codUsados[v.codigo]=x.nombre;
+  let serial=maxSerial();
   const usados=new Set();for(const t of S.tickets)for(const i of t.items)usados.add(i.p+'|'+i.v);for(const m of S.stockmov)for(const i of m.items||[])usados.add(i.p+'|'+i.v);
-  const vs=[];
-  for(const [t,c] of cb){const ex=old&&(old.variantes||[]).find(v=>(v.talle||'')===t&&(v.color||'')===c);if(ex)vs.push({...ex,baja:false});else vs.push({id:'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),talle:t,color:c,codigo:ean13('200'+String(++serial).padStart(9,'0'))});}
-  if(old)for(const v of old.variantes||[]){if(vs.some(x=>x.id===v.id))continue;const s=stockDe(old.id,v.id);if(s!==0&&!v.baja){err.textContent='No podés sacar '+varLabel(v)+': todavía tiene '+s+' en stock. Corregí el conteo primero.';return;}if(usados.has(old.id+'|'+v.id))vs.push({...v,baja:true});}
-  const doc={nombre:n,categoria:$('#pe-cat').value.trim(),ref:$('#pe-ref').value.trim(),precio:pr,costo:co>0?co:null,minimo:isNaN(mn)||mn<0?1:mn,variantes:vs,baja:false,creado:old?old.creado||Date.now():Date.now(),editado:Date.now()};
-  const ini=[];if(!old)$$('#pe-ini-w input').forEach(i=>{const q=parseInt(i.value,10);if(q>0){const [t,c]=i.dataset.k.split('|');const v=vs.find(x=>x.talle===t&&x.color===c);if(v)ini.push({v:v.id,c:q});}});
+  const vs=[],cant=[];
+  for(const [t,c] of cb){const k=t+'|'+c,ex=old&&(old.variantes||[]).find(v=>(v.talle||'')===t&&(v.color||'')===c);
+    let cod=(PEST.cod[k]||'').trim();if(cod&&codUsados[cod]){err.textContent='El código '+cod+' ya lo usa «'+codUsados[cod]+'».';return;}
+    if(cod&&vs.some(v=>v.codigo===cod)){err.textContent='El código '+cod+' está repetido en dos talles o colores.';return;}
+    const v=ex?{...ex,baja:false}:{id:'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),talle:t,color:c};
+    if(cod)v.codigo=cod;else if(!v.codigo)v.codigo=ean13('200'+String(++serial).padStart(9,'0'));
+    vs.push(v);
+    const qs=(PEST.q[k]||'').trim();if(qs!==''){const q=parseInt(qs,10);if(isNaN(q)||q<0){err.textContent='En el stock de '+([t,c].filter(Boolean).join(' · ')||'Único')+' poné un número entero (0 o más).';return;}cant.push([v.id,q]);}}
+  const ajuste=[];
+  if(old)for(const v of old.variantes||[]){if(vs.some(x=>x.id===v.id))continue;const s=stockDe(old.id,v.id);if(s!==0&&!v.baja)ajuste.push({p:old.id,v:v.id,c:-s});if(usados.has(old.id+'|'+v.id))vs.push({...v,baja:true});}
+  const doc={nombre:n,sku,categoria:$('#pe-cat').value.trim(),ref:$('#pe-ref').value.trim(),precio:pr,costo:co>0?co:null,minimo:isNaN(mn)||mn<0?1:mn,variantes:vs,baja:false,creado:old?old.creado||Date.now():Date.now(),editado:Date.now()};
   b.disabled=true;
   try{const ref=old?DB.collection('productos').doc(old.id):DB.collection('productos').doc();await ref.set(doc);
-    if(ini.length)await DB.collection('stockmov').doc().set({fecha:todayISO(),tipo:'inicial',items:ini.map(x=>({p:ref.id,v:x.v,c:x.c})),nota:'Al cargar el producto',creado:Date.now()});
+    const items=cant.map(([vid,q])=>({p:ref.id,v:vid,c:q-(old?stockDe(old.id,vid):0)})).filter(x=>x.c).concat(ajuste);
+    if(items.length)await DB.collection('stockmov').doc().set({fecha:todayISO(),tipo:old?'ajuste':'inicial',items,nota:old?'Al editar el producto':'Al cargar el producto',creado:Date.now()});
     toast(old?'Producto actualizado':'Producto guardado');xcerrar();}
   catch(e){b.disabled=false;err.textContent=dbErr(e);}
 }
@@ -2409,7 +2470,12 @@ const POS_ACTS={
   tkcambio:()=>iniciarCambio(TK_OBJ),
   stnuevo:()=>editorProducto(null),
   stedit:b=>editorProducto(find('productos',b.dataset.p)),
-  pet:b=>{$('#pe-t').value=b.dataset.v;peUpd();},
+  pet:b=>{peLeer();PEST.t=lista(b.dataset.v);peRender();peUpd();},
+  petadd:()=>{const i=$('#pe-tin');const ts=partir(i.value);if(!ts.length){i.focus();return;}peLeer();for(const t of ts)if(!PEST.t.some(x=>nrm(x)===nrm(t)))PEST.t.push(t.toUpperCase().length<=4?t.toUpperCase():t);i.value='';peRender();peUpd();i.focus();},
+  petdel:b=>{peLeer();PEST.t.splice(+b.dataset.i,1);peRender();peUpd();},
+  pecsep:b=>{peLeer();const ix=+b.dataset.i;PEST.c.splice(ix,1,...partir(PEST.c[ix]).map(cap));peRender();peUpd();},
+  pecadd:()=>{peLeer();PEST.c.push('');peRender();const ins=$$('#pe-cl input');ins[ins.length-1].focus();},
+  pecdel:b=>{peLeer();PEST.c.splice(+b.dataset.i,1);if(!PEST.c.length)PEST.c=[''];peRender();peUpd();},
   pesug:b=>{$('#pe-precio').value=plain(Math.ceil(+b.dataset.v/100)*100);peUpd();},
   pesave:b=>guardarProducto(b),
   pebaja:b=>bajaProducto(b),
