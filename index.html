@@ -570,6 +570,19 @@ body.con-teclado nav.bot,body.con-teclado .toast{display:none}
 .wabox .hstack{flex-wrap:nowrap}.wabox input{flex:1;min-width:0;font-size:16px;min-height:46px}
 .btn.wa{background:#1F7A45;border-color:#1F7A45;color:#fff;white-space:nowrap;min-height:46px}
 @media (max-width:520px){.wabox .hstack{flex-wrap:wrap}.wabox input{flex-basis:100%}.btn.wa{width:100%;justify-content:center}}
+/* ===== página «Hacer una venta» ===== */
+.nv-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.nv-top p{margin:0;flex:1;min-width:220px}
+.btn.back{padding-left:6px}
+.nv-ok{display:flex;flex-direction:column;padding:10px 14px;border-radius:12px;background:var(--ok-soft);color:var(--ok);flex:1}
+.nv-ok b{font-size:16px}.nv-ok span{font-size:13px}
+.nvgrid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.nv-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.nv-main .card,.nv-side .card{display:flex;flex-direction:column;gap:12px}
+.nv-side{min-width:0}
+#nv-page{container-type:inline-size}
+@container (min-width:860px){.nvgrid{grid-template-columns:minmax(0,1fr) minmax(330px,390px);align-items:start}.nv-side{position:sticky;top:76px}}
+.nv-side .tk-acts .btn{flex:1 1 auto}
 
 /* sello «Powered by Netlify» (plan gratis): se deja lugar para que no tape la barra ni los botones */
 body.con-sello nav.bot{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 62px)}
@@ -618,6 +631,8 @@ body.con-sello .sheet{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px)
         <div class="card" id="pos-gan"></div>
         <div class="card" id="pos-tk"></div>
       </section>
+
+      <section class="view" id="v-venta" hidden><div id="nv-page"></div></section>
 
       <section class="view" id="v-stock" hidden>
         <div class="sec-h"><p class="lead">Productos por talle y color. El stock baja solo con cada venta de la caja y sube con los ingresos y las devoluciones.</p><div class="actions"><button class="btn" type="button" data-act="stmx" data-k="ingreso">+ Ingreso de mercadería</button><button class="btn pri" type="button" data-act="stnuevo">+ Producto nuevo</button></div></div>
@@ -1680,8 +1695,8 @@ const NAV=[
  ['Gastos',[['gastos','Gastos del local','receipt']]],
  ['Sistema',[['ajustes','Ajustes y respaldo','ajustes'],['guia','Guía rápida','file']]]
 ];
-const viewTitle=t=>{for(const[,L] of NAV)for(const x of L)if(x[0]===t)return x[1];return 'Panel';};
-const viewGroup=t=>{for(const[g,L] of NAV)if(L.some(x=>x[0]===t))return g;return '';};
+const viewTitle=t=>{if(t==='venta')return typeof CART!=='undefined'&&CART.modo==='cambio'?'Cambio o devolución':'Hacer una venta';for(const[,L] of NAV)for(const x of L)if(x[0]===t)return x[1];return 'Panel';};
+const viewGroup=t=>{if(t==='venta')return 'Ventas';for(const[g,L] of NAV)if(L.some(x=>x[0]===t))return g;return '';};
 const QUICK=[['@vender','Hacer una venta','Cliente y productos','cart'],['@producto','Producto nuevo','Talles, colores y precio','shirt'],['@ingreso','Ingreso de mercadería','Suma al stock','box'],['venta','Venta del día','Total y cobros','ventas'],['gasto','Gasto','Luz, alquiler, publicidad','receipt'],['compra','Compra o deuda','A un proveedor','file'],
  ['movprov','Pago a proveedor','Pago o nota de crédito','wallet'],['recep','Ingreso de mercadería','Remito o comprobante','box'],['mpers','Personal','Liquidación, vale o pago','wallet'],
  ['emp','Persona nueva','Modalidad y tarifa','user'],['@calc','Calcular precio','Costo y margen','tag']];
@@ -2018,7 +2033,12 @@ function scanMsg(html,cls){const el=$('#scan-last');if(el)el.innerHTML='<div cla
 
 /* ---------- ventana genérica ---------- */
 function xsheet(html){$('#xsheet-body').innerHTML=html;abrirSheet('xsheet');}
-function xcerrar(){pararScanner();cerrarSheets();}
+function xcerrar(){const abierta=!$('#xsheet').hidden;pararScanner();cerrarSheets();if(!abierta&&TAB==='venta')nvSalir();else if($('#nv-lines'))renderNv();}
+/* «Hacer una venta» es una página de la app */
+let NV_PREV='caja';
+function nvPage(html){const el=$('#nv-page');if(!el)return;if(!$('#xsheet').hidden||!$('#fsheet').hidden||!$('#qsheet').hidden){pararScanner();cerrarSheets();}
+  if(TAB!=='venta'){NV_PREV=TAB;el.innerHTML=html;go('venta');}else{el.innerHTML=html;renderTop();window.scrollTo(0,0);}}
+function nvSalir(){const el=$('#nv-page');if(el)el.innerHTML='';go(NV_PREV&&NV_PREV!=='venta'?NV_PREV:'caja');}
 
 /* =====================================================================
    CAJA: carrito
@@ -2090,7 +2110,7 @@ function cobroPagos(){
 }
 function cobroUpd(){
   const T=totFinal(),h=$('#cs-h'),vu=$('#c-vuelto'),ef=$('#c-ef');if(!COBRO)return;
-  $$('#xsheet .medios button').forEach(b=>b.setAttribute('aria-pressed',String(!COBRO.split&&COBRO.m===b.dataset.k)));
+  $$('.medios button').forEach(b=>b.setAttribute('aria-pressed',String(!COBRO.split&&COBRO.m===b.dataset.k)));
   const sp=$('#c-split');if(sp)sp.hidden=!COBRO.split;
   if(COBRO.split&&h){const r=cobroPagos();h.textContent=r.ok?'Suma justo '+ars(Math.abs(T.total))+'.':'Suman '+ars(r.s||0)+' de '+ars(Math.abs(T.total))+(r.s>Math.abs(T.total)?' (sobra '+ars(r.s-Math.abs(T.total))+')':' (faltan '+ars(Math.abs(T.total)-(r.s||0))+')');}
   const efectivo=T.total>0&&(COBRO.split?(cobroPagos().pg.efectivo||0)>0:COBRO.m==='efectivo');
@@ -2167,11 +2187,14 @@ let TK_VER=null;
 function verTicket(t,recien){
   TK_VER=t.id||null;
   const puedeCambio=!t.anulado&&t.items.some(i=>i.c>0);
-  xsheet('<div class="sheet-h"><div><h1>'+(recien?(t.total<0?'Devolución lista':t.tipo==='cambio'?'Cambio listo':'Venta lista'):'Ticket '+numTk(t.numero))+'</h1><p class="small muted">'+(recien?'Se guardó y el stock ya se actualizó.':(t.anulado?'Anulado':'Guardado')+' · '+fmtFecha(t.fecha)+' '+esc(t.hora||''))+'</p></div><button class="btn ghost" type="button" data-act="xclose">Cerrar</button></div>'+
-    ticketHTML(t)+
-    '<div class="wabox"><label for="tk-tel">WhatsApp del cliente</label><div class="hstack"><input id="tk-tel" inputmode="tel" autocomplete="off" placeholder="Ej: 11 2345 6789" value="'+esc(t.tel||'')+'"><button class="btn pri wa" type="button" data-act="tkwa">Enviar PDF por WhatsApp</button><a id="tk-wa" href="'+waLink(t)+'" hidden></a></div><span class="hint" id="tk-wa-h">'+waHint(t.tel)+'</span><span class="hint" id="tk-pdf-st">Preparando el PDF…</span></div>'+
-    '<div class="tk-acts"><button class="btn" type="button" data-act="tkpdf">Descargar PDF</button>'+(puedeCompartirPDF()?'<button class="btn" type="button" data-act="tkpdfshare">Mandar el PDF</button>':'')+'<button class="btn" type="button" data-act="tkprint">Imprimir</button><button class="btn" type="button" data-act="tkcopy">Copiar</button>'+(recien?'<button class="btn" type="button" data-act="nvnueva">+ Otra venta</button>':'')+'</div>'+
-    (!recien&&(puedeCambio||!t.anulado)?'<div class="tk-acts sec">'+(puedeCambio?'<button class="btn" type="button" data-act="tkcambio">Cambio o devolución</button>':'')+(t.anulado?'':'<button class="btn danger" type="button" data-act="tkanular">Anular ticket</button>')+'</div><div id="tk-anu"></div>':''));
+  const tk=ticketHTML(t),
+    wa='<div class="wabox"><label for="tk-tel">WhatsApp del cliente</label><div class="hstack"><input id="tk-tel" inputmode="tel" autocomplete="off" placeholder="Ej: 11 2345 6789" value="'+esc(t.tel||'')+'"><button class="btn pri wa" type="button" data-act="tkwa">Enviar PDF por WhatsApp</button><a id="tk-wa" href="'+waLink(t)+'" hidden></a></div><span class="hint" id="tk-wa-h">'+waHint(t.tel)+'</span><span class="hint" id="tk-pdf-st">Preparando el PDF…</span></div>',
+    acts='<div class="tk-acts"><button class="btn" type="button" data-act="tkpdf">Descargar PDF</button>'+(puedeCompartirPDF()?'<button class="btn" type="button" data-act="tkpdfshare">Mandar el PDF</button>':'')+'<button class="btn" type="button" data-act="tkprint">Imprimir</button><button class="btn" type="button" data-act="tkcopy">Copiar</button></div>';
+  if(recien){
+    nvPage('<div class="nv-top"><button class="btn ghost back" type="button" data-act="xclose">← Volver</button><div class="nv-ok"><b>'+(t.total<0?'Devolución lista':t.tipo==='cambio'?'Cambio listo':'Venta lista')+'</b><span>Se guardó y el stock ya se actualizó.</span></div></div>'+
+      '<div class="nvgrid"><div class="nv-main">'+tk+'</div><aside class="nv-side"><div class="card">'+wa+acts+'<button class="btn pri cobrar" type="button" data-act="nvnueva">+ Otra venta</button></div></aside></div>');
+  }else xsheet('<div class="sheet-h"><div><h1>Ticket '+numTk(t.numero)+'</h1><p class="small muted">'+(t.anulado?'Anulado':'Guardado')+' · '+fmtFecha(t.fecha)+' '+esc(t.hora||'')+'</p></div><button class="btn ghost" type="button" data-act="xclose">Cerrar</button></div>'+tk+wa+acts+
+    ((puedeCambio||!t.anulado)?'<div class="tk-acts sec">'+(puedeCambio?'<button class="btn" type="button" data-act="tkcambio">Cambio o devolución</button>':'')+(t.anulado?'':'<button class="btn danger" type="button" data-act="tkanular">Anular ticket</button>')+'</div><div id="tk-anu"></div>':''));
   TK_OBJ=t;prepararPDF(t);
 }
 let TK_OBJ=null;
@@ -2522,18 +2545,19 @@ function abrirNuevaVenta(cambio){
   if(!cambio&&CART.modo==='cambio'){if(CART.items.length&&!confirm('Hay un cambio sin terminar. ¿Lo descartás para hacer una venta?'))return;CART=cartVacio();guardarCart();}
   cambio=CART.modo==='cambio';COBRO={m:'efectivo',split:false};NV_Q='';
   const ref=CART.ref?find('tickets',CART.ref):null,v=k=>esc(ref&&ref[k]||'');
-  xsheet('<div class="sheet-h"><div><h1>'+(cambio?'Cambio o devolución':'Hacer una venta')+'</h1><p class="small muted">'+(cambio?(ref?'Sobre el ticket '+numTk(ref.numero)+' del '+fmtFecha(ref.fecha)+'. ':'Sin ticket. ')+'Marcá lo que vuelve y, si se lleva otra cosa, agregala.':'Completá el cliente, cargá los productos uno por uno y cerrá la venta. Después descargás el ticket en PDF.')+'</p></div><button class="btn ghost" type="button" data-act="xclose">Cerrar</button></div>'+
-    '<h3>Cliente</h3><div class="fgrid">'+
+  nvPage('<div class="nv-top"><button class="btn ghost back" type="button" data-act="xclose">← Volver</button><p class="small muted">'+(cambio?(ref?'Sobre el ticket '+numTk(ref.numero)+' del '+fmtFecha(ref.fecha)+'. ':'Sin ticket. ')+'Marcá lo que vuelve y, si se lleva otra cosa, agregala.':'Completá el cliente, cargá los productos uno por uno y cerrá la venta. Después mandás el ticket en PDF.')+'</p></div>'+
+    '<div class="nvgrid"><div class="nv-main"><div class="card"><h3>Cliente</h3><div class="fgrid">'+
       '<div class="fld"><label for="c-cli">Nombre y apellido</label><input id="c-cli" autocomplete="off" placeholder="Opcional" value="'+v('cliente')+'"></div>'+
       '<div class="fld"><label for="c-tel">Teléfono / WhatsApp</label><input id="c-tel" inputmode="tel" autocomplete="off" placeholder="11 2345 6789" value="'+v('tel')+'"></div>'+
       '<div class="fld"><label for="c-doc">DNI o CUIT</label><input id="c-doc" inputmode="numeric" autocomplete="off" placeholder="Opcional" value="'+v('doc')+'"></div>'+
       '<div class="fld"><label for="c-mail">Email</label><input id="c-mail" type="email" autocomplete="off" placeholder="Opcional" value="'+v('email')+'"></div>'+
-      '<div class="fld full"><label for="c-nota">Nota</label><input id="c-nota" autocomplete="off" placeholder="'+(cambio?'Ej: cambio de talle':'Ej: para regalo, encargo, seña…')+'"></div></div>'+
-    '<h3>Productos</h3>'+(cambio?'<div id="nv-ref"></div><div class="seg dest" id="nv-dest" role="group" aria-label="Lo que buscás se agrega a"><button type="button" data-act="posdest" data-k="vuelve">↩ Vuelve al local</button><button type="button" data-act="posdest" data-k="lleva">→ Se lleva</button></div>':'')+
+      '<div class="fld full"><label for="c-nota">Nota</label><input id="c-nota" autocomplete="off" placeholder="'+(cambio?'Ej: cambio de talle':'Ej: para regalo, encargo, seña…')+'"></div></div></div>'+
+    '<div class="card"><h3>Productos</h3>'+(cambio?'<div id="nv-ref"></div><div class="seg dest" id="nv-dest" role="group" aria-label="Lo que buscás se agrega a"><button type="button" data-act="posdest" data-k="vuelve">↩ Vuelve al local</button><button type="button" data-act="posdest" data-k="lleva">→ Se lleva</button></div>':'')+
     '<div class="hstack posq"><input id="nv-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Buscá el producto, SKU o código" aria-label="Buscar producto"><button class="btn pri scanb" type="button" data-act="nvscan" aria-label="Escanear">'+ico('scan')+'</button></div>'+
-    '<div id="nv-res" class="pos-res" hidden></div><div id="nv-lines" class="cart"></div>'+
-    '<div id="nv-pay"></div><span class="err" id="c-err" role="alert"></span>'+
-    '<button class="btn pri cobrar" type="button" data-act="nvcerrar" id="nv-ok">Cerrar venta</button>');
+    '<div id="nv-res" class="pos-res" hidden></div><div id="nv-lines" class="cart"></div></div></div>'+
+    '<aside class="nv-side"><div class="card"><h3>'+(cambio?'Diferencia':'Cobro')+'</h3><div id="nv-pay"></div><span class="err" id="c-err" role="alert"></span>'+
+    '<button class="btn pri cobrar" type="button" data-act="nvcerrar" id="nv-ok">Cerrar venta</button></div></aside></div>');
+  if(!ref&&CART.cli)for(const k in CART.cli){const e=document.getElementById(k);if(e)e.value=CART.cli[k];}
   renderNv();setTimeout(()=>{const q=$('#nv-q');if(q&&innerWidth>700)q.focus();},60);
 }
 function resHTML(q,act){
@@ -2597,7 +2621,7 @@ Object.assign(POS_ACTS,{
 function abrirScannerNv(){
   const keep={};['c-cli','c-tel','c-doc','c-mail','c-nota'].forEach(id=>{const e=$('#'+id);if(e)keep[id]=e.value;});
   abrirScanner('Escanear prenda',code=>{const r=buscarCodigo(code);if(r){agregarAlCarrito(r.p,r.v);scanMsg('✓ '+esc(r.p.nombre)+' '+esc(varLabel(r.v))+' · '+ars(r.p.precio)+' <button class="btn sm" type="button" data-act="nvvolver">Volver a la venta</button>');}else scanMsg('No hay ningún producto con el código '+esc(code)+'.','warn');});
-  POS_ACTS.nvvolver=()=>{pararScanner();abrirNuevaVenta(CART.modo==='cambio');Object.keys(keep).forEach(id=>{const e=$('#'+id);if(e)e.value=keep[id];});};
+  POS_ACTS.nvvolver=()=>{xcerrar();};
 }
 
 /* ---------- ticket en PDF ---------- */
@@ -2810,7 +2834,7 @@ Object.assign(POS_ACTS,{
     document.body.classList.toggle('con-teclado',kb);
     if(kb)verCampo(document.activeElement,80);
   }
-  function verCampo(t,ms){if(!t||!t.closest||!t.matches||!t.matches('input,textarea,select')||!t.closest('.sheet'))return;
+  function verCampo(t,ms){if(!t||!t.closest||!t.matches||!t.matches('input,textarea,select')||!t.closest('.sheet, #v-venta'))return;
     setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){t.scrollIntoView();}},ms);}
   if(vv){vv.addEventListener('resize',ajustar);vv.addEventListener('scroll',ajustar);ajustar();}
   window.addEventListener('resize',()=>verCampo(document.activeElement,60));
@@ -2840,12 +2864,16 @@ async function prepararPDF(t){
   if(TK_PDF.id===t.id&&TK_PDF.url&&TK_PDF.v===ver){const e=st();if(e)e.textContent='El PDF está listo: va como enlace en el mensaje.';return;}
   TK_PDF={id:t.id,url:null,v:ver};
   if(!(window.KH&&KH.subirPDF)){const e=st();if(e)e.textContent='';return;}
-  const btn=()=>$('#xsheet .btn.wa');{const b=btn();if(b){b.disabled=true;b.dataset.txt=b.textContent;b.textContent='Preparando PDF…';}}
+  const btn=()=>$('.btn.wa');{const b=btn();if(b){b.disabled=true;b.dataset.txt=b.textContent;b.textContent='Preparando PDF…';}}
   const listo=()=>{const b=btn();if(b&&b.disabled){b.disabled=false;b.textContent=b.dataset.txt||'Enviar PDF por WhatsApp';}};const to=setTimeout(()=>{if(TK_PDF.id===t.id&&!TK_PDF.url){listo();const e=st();if(e)e.textContent='El PDF tarda: si lo mandás ahora, va el ticket como texto.';}},9000);
   try{const url=await KH.subirPDF(new Blob([ticketPDFdata(t)],{type:'application/pdf'}),'KEHANA-ticket-'+String(t.numero).padStart(5,'0')+'.pdf');
     clearTimeout(to);if(TK_PDF.id!==t.id)return;TK_PDF.url=url;listo();const e=st();if(e)e.textContent='El PDF está listo: va como enlace en el mensaje.';}
   catch(err){clearTimeout(to);if(TK_PDF.id!==t.id)return;listo();const e=st();if(e)e.textContent='No se pudo preparar el PDF (¿sin internet?): se manda el ticket como texto.';}
 }
+
+document.addEventListener('input',ev=>{const t=ev.target;if(t&&['c-cli','c-tel','c-doc','c-mail','c-nota'].includes(t.id)&&$('#nv-lines')){CART.cli=CART.cli||{};CART.cli[t.id]=t.value;guardarCart();}});
+if(typeof go==='function'){const _g=go;go=function(t){if(TAB==='venta'&&t!=='venta'){const p=$('#nv-page');if(p)p.innerHTML='';}return _g.apply(this,arguments);};}
+{const _rc=renderCaja;renderCaja=function(){_rc.apply(this,arguments);if(TAB==='venta'){const p=$('#nv-page');if(p&&!p.innerHTML.trim())abrirNuevaVenta(CART.modo==='cambio');}};}
 
 
 /* ---------- render y navegación ---------- */
