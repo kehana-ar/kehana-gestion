@@ -2161,17 +2161,18 @@ function waNum(tel){
   return d.length===10?'549'+d:'';
 }
 function waBonito(n){return n?'+54 9 '+n.slice(3,5)+' '+n.slice(5,9)+'-'+n.slice(9):'';}
-function waLink(t,tel){const n=waNum(tel!=null?tel:t.tel);return 'https://wa.me/'+n+'?text='+encodeURIComponent(ticketTexto(t));}
+function waTexto(t){if(t.id&&TK_PDF.id===t.id&&TK_PDF.url){const nom=(t.cliente||'').trim().split(' ')[0];return 'Hola'+(nom?' '+nom:'')+'! Te mandamos tu comprobante de KEHANA.\n'+(t.tipo==='venta'?'Ticket ':t.tipo==='cambio'?'Cambio ':'Devolución ')+numTk(t.numero)+' · '+fmtFecha(t.fecha)+' · '+(t.total<0?'Se devolvió ':'Total ')+ars(Math.abs(t.total))+'\n\nComprobante en PDF: '+TK_PDF.url+'\n\n¡Gracias por tu compra!';}return ticketTexto(t);}
+function waLink(t,tel){const n=waNum(tel!=null?tel:t.tel);return 'https://wa.me/'+n+'?text='+encodeURIComponent(waTexto(t));}
 let TK_VER=null;
 function verTicket(t,recien){
   TK_VER=t.id||null;
   const puedeCambio=!t.anulado&&t.items.some(i=>i.c>0);
   xsheet('<div class="sheet-h"><div><h1>'+(recien?(t.total<0?'Devolución lista':t.tipo==='cambio'?'Cambio listo':'Venta lista'):'Ticket '+numTk(t.numero))+'</h1><p class="small muted">'+(recien?'Se guardó y el stock ya se actualizó.':(t.anulado?'Anulado':'Guardado')+' · '+fmtFecha(t.fecha)+' '+esc(t.hora||''))+'</p></div><button class="btn ghost" type="button" data-act="xclose">Cerrar</button></div>'+
     ticketHTML(t)+
-    '<div class="wabox"><label for="tk-tel">WhatsApp del cliente</label><div class="hstack"><input id="tk-tel" inputmode="tel" autocomplete="off" placeholder="Ej: 11 2345 6789" value="'+esc(t.tel||'')+'"><button class="btn pri wa" type="button" data-act="tkwa">Enviar por WhatsApp</button><a id="tk-wa" href="'+waLink(t)+'" hidden></a></div><span class="hint" id="tk-wa-h">'+waHint(t.tel)+'</span></div>'+
+    '<div class="wabox"><label for="tk-tel">WhatsApp del cliente</label><div class="hstack"><input id="tk-tel" inputmode="tel" autocomplete="off" placeholder="Ej: 11 2345 6789" value="'+esc(t.tel||'')+'"><button class="btn pri wa" type="button" data-act="tkwa">Enviar PDF por WhatsApp</button><a id="tk-wa" href="'+waLink(t)+'" hidden></a></div><span class="hint" id="tk-wa-h">'+waHint(t.tel)+'</span><span class="hint" id="tk-pdf-st">Preparando el PDF…</span></div>'+
     '<div class="tk-acts"><button class="btn" type="button" data-act="tkpdf">Descargar PDF</button>'+(puedeCompartirPDF()?'<button class="btn" type="button" data-act="tkpdfshare">Mandar el PDF</button>':'')+'<button class="btn" type="button" data-act="tkprint">Imprimir</button><button class="btn" type="button" data-act="tkcopy">Copiar</button>'+(recien?'<button class="btn" type="button" data-act="nvnueva">+ Otra venta</button>':'')+'</div>'+
     (!recien&&(puedeCambio||!t.anulado)?'<div class="tk-acts sec">'+(puedeCambio?'<button class="btn" type="button" data-act="tkcambio">Cambio o devolución</button>':'')+(t.anulado?'':'<button class="btn danger" type="button" data-act="tkanular">Anular ticket</button>')+'</div><div id="tk-anu"></div>':''));
-  TK_OBJ=t;
+  TK_OBJ=t;prepararPDF(t);
 }
 let TK_OBJ=null;
 function imprimir(html,cls){const a=$('#print-area');a.className=cls||'';a.innerHTML=html;document.body.classList.add('imprimiendo');setTimeout(()=>{try{window.print();}catch(e){}setTimeout(()=>document.body.classList.remove('imprimiendo'),600);},80);}
@@ -2830,6 +2831,21 @@ Object.assign(POS_ACTS,{
     try{const f=new File([ticketPDFdata(t)],fn,{type:'application/pdf'});await navigator.share({files:[f],title:'Ticket KEHANA '+numTk(t.numero),text:'Tu comprobante de KEHANA'});}
     catch(e){if(e&&e.name!=='AbortError')ticketPDF(t);}}
 });
+
+/* el PDF se sube apenas aparece el ticket, así el botón de WhatsApp ya lleva el enlace */
+let TK_PDF={id:null,url:null,v:''};
+async function prepararPDF(t){
+  const st=()=>$('#tk-pdf-st'),ver=(t.anulado?'a':'')+(t.total||0);
+  if(!t||!t.id){const e=st();if(e)e.textContent='';return;}
+  if(TK_PDF.id===t.id&&TK_PDF.url&&TK_PDF.v===ver){const e=st();if(e)e.textContent='El PDF está listo: va como enlace en el mensaje.';return;}
+  TK_PDF={id:t.id,url:null,v:ver};
+  if(!(window.KH&&KH.subirPDF)){const e=st();if(e)e.textContent='';return;}
+  const btn=()=>$('#xsheet .btn.wa');{const b=btn();if(b){b.disabled=true;b.dataset.txt=b.textContent;b.textContent='Preparando PDF…';}}
+  const listo=()=>{const b=btn();if(b&&b.disabled){b.disabled=false;b.textContent=b.dataset.txt||'Enviar PDF por WhatsApp';}};const to=setTimeout(()=>{if(TK_PDF.id===t.id&&!TK_PDF.url){listo();const e=st();if(e)e.textContent='El PDF tarda: si lo mandás ahora, va el ticket como texto.';}},9000);
+  try{const url=await KH.subirPDF(new Blob([ticketPDFdata(t)],{type:'application/pdf'}),'KEHANA-ticket-'+String(t.numero).padStart(5,'0')+'.pdf');
+    clearTimeout(to);if(TK_PDF.id!==t.id)return;TK_PDF.url=url;listo();const e=st();if(e)e.textContent='El PDF está listo: va como enlace en el mensaje.';}
+  catch(err){clearTimeout(to);if(TK_PDF.id!==t.id)return;listo();const e=st();if(e)e.textContent='No se pudo preparar el PDF (¿sin internet?): se manda el ticket como texto.';}
+}
 
 
 /* ---------- render y navegación ---------- */

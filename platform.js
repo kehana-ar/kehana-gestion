@@ -231,13 +231,24 @@
       return { id: path, url: null, sizeBytes: file.size, contentType: file.type };
     }
   };
+  /* PDF del ticket: se sube y se arma un enlace firmado (vale 1 año) para mandarlo por WhatsApp */
+  window.KH = window.KH || {};
+  window.KH.subirPDF = async function (blob, nombre) {
+    if (!sb) throw new Error('sin conexión');
+    var path = 'tickets/' + new Date().toISOString().slice(0, 10) + '/' + newId() + '-' + String(nombre || 'ticket.pdf').replace(/[^\w.-]/g, '');
+    var r = await sb.storage.from(BUCKET).upload(path, blob, { contentType: 'application/pdf', upsert: false });
+    if (r.error) throw new Error(r.error.message);
+    var u = await sb.storage.from(BUCKET).createSignedUrl(path, 60 * 60 * 24 * 365);
+    if (u.error || !u.data || !u.data.signedUrl) throw new Error(u.error ? u.error.message : 'sin enlace');
+    return u.data.signedUrl;
+  };
   async function assetUrl(id) {
     var r = await sb.storage.from(BUCKET).createSignedUrl(id, 600);
     return r.error ? null : r.data.signedUrl;
   }
 
   /* ---------------- importar respaldo + cuenta (en Ajustes) ---------------- */
-  var COLS = ['ventas', 'compras', 'movprov', 'recepciones', 'empleados', 'movpers', 'gastos', 'asistencia'];
+  var COLS = ['ventas', 'compras', 'movprov', 'recepciones', 'empleados', 'movpers', 'gastos', 'asistencia', 'productos', 'stockmov', 'tickets', 'cajas', 'cajamov', 'posconf'];
   var IMPORT = null;
   function filasDe(j) {
     var filas = [];
