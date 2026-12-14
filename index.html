@@ -560,6 +560,11 @@ details.card>summary::-webkit-details-marker{display:none}
 .mrow .btn.ghost{font-size:18px;padding:6px 10px;margin-bottom:4px}
 @media (max-width:420px){.mr1{grid-template-columns:1fr}}
 .btn.addrow{margin-top:8px;border-style:dashed;width:100%;justify-content:center}
+/* teclado abierto: la ventana se pega arriba y usa solo el espacio visible */
+@media (min-width:700px){.sheet{max-height:88dvh}}
+body.con-teclado .sheet:not([hidden]){top:calc(var(--vvt,0px) + 8px)!important;bottom:auto!important;transform:none!important;max-height:calc(var(--vvh,100vh) - 16px)!important;padding-bottom:28px!important}
+@media (min-width:700px){body.con-teclado .sheet:not([hidden]){left:50%!important;transform:translateX(-50%)!important}}
+body.con-teclado nav.bot,body.con-teclado .toast{display:none}
 
 /* sello «Powered by Netlify» (plan gratis): se deja lugar para que no tape la barra ni los botones */
 body.con-sello nav.bot{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 62px)}
@@ -2778,6 +2783,22 @@ Object.assign(POS_ACTS,{
     if(!(i.n||'').trim()){renderNv();err.textContent='Escribí el nombre del producto en el renglón '+k+'.';return;}
     if(!(i.pu>0)){renderNv();err.textContent='Poné el precio de «'+i.n.trim()+'».';return;}}
   _c(b);};}
+
+/* ---------- teclado en celular y tablet: la ventana queda arriba del teclado ---------- */
+(function(){
+  const vv=window.visualViewport,root=document.documentElement;
+  function ajustar(){
+    if(!vv)return;const kb=innerHeight-vv.height>120;
+    root.style.setProperty('--vvh',Math.round(vv.height)+'px');root.style.setProperty('--vvt',Math.round(vv.offsetTop)+'px');
+    document.body.classList.toggle('con-teclado',kb);
+    if(kb)verCampo(document.activeElement,80);
+  }
+  function verCampo(t,ms){if(!t||!t.closest||!t.matches||!t.matches('input,textarea,select')||!t.closest('.sheet'))return;
+    setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){t.scrollIntoView();}},ms);}
+  if(vv){vv.addEventListener('resize',ajustar);vv.addEventListener('scroll',ajustar);ajustar();}
+  window.addEventListener('resize',()=>verCampo(document.activeElement,60));
+  document.addEventListener('focusin',ev=>verCampo(ev.target,350));
+})();
 
 
 /* ---------- render y navegación ---------- */
