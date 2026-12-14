@@ -565,6 +565,11 @@ details.card>summary::-webkit-details-marker{display:none}
 body.con-teclado .sheet:not([hidden]){top:calc(var(--vvt,0px) + 8px)!important;bottom:auto!important;transform:none!important;max-height:calc(var(--vvh,100vh) - 16px)!important;padding-bottom:28px!important}
 @media (min-width:700px){body.con-teclado .sheet:not([hidden]){left:50%!important;transform:translateX(-50%)!important}}
 body.con-teclado nav.bot,body.con-teclado .toast{display:none}
+.wabox{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.wabox label{font-weight:600;font-size:13.5px}
+.wabox .hstack{flex-wrap:nowrap}.wabox input{flex:1;min-width:0;font-size:16px;min-height:46px}
+.btn.wa{background:#1F7A45;border-color:#1F7A45;color:#fff;white-space:nowrap;min-height:46px}
+@media (max-width:520px){.wabox .hstack{flex-wrap:wrap}.wabox input{flex-basis:100%}.btn.wa{width:100%;justify-content:center}}
 
 /* sello «Powered by Netlify» (plan gratis): se deja lugar para que no tape la barra ni los botones */
 body.con-sello nav.bot{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 62px)}
@@ -2146,14 +2151,25 @@ function ticketHTML(t){
     (t.anulado?'<p class="tk-an">TICKET ANULADO'+(t.motivo?': '+esc(t.motivo):'')+'</p>':'')+
     '<p class="tk-f">Comprobante no válido como factura.<br>¡Gracias por tu compra!</p></div>';
 }
-function waLink(t){const d=(t.tel||'').replace(/\D/g,'').replace(/^0+/,'');const n=d.length>=10?(d.startsWith('54')?d:'549'+d.slice(-10)):'';return 'https://wa.me/'+n+'?text='+encodeURIComponent(ticketTexto(t));}
+/* número de WhatsApp de Argentina: 549 + característica + número (10 dígitos), sin 0 ni 15 */
+function waNum(tel){
+  let d=String(tel||'').replace(/\D/g,'');if(!d)return '';
+  d=d.replace(/^00/,'');if(d.startsWith('54'))d=d.slice(2);if(d.startsWith('9')&&d.length===11)d=d.slice(1);d=d.replace(/^0/,'');
+  if(d.length===12){for(const k of [2,3,4])if(d.substr(k,2)==='15'){d=d.slice(0,k)+d.slice(k+2);break;}}
+  if(d.length===10&&d.startsWith('15'))d='11'+d.slice(2);
+  if(d.length===8)d='11'+d;
+  return d.length===10?'549'+d:'';
+}
+function waBonito(n){return n?'+54 9 '+n.slice(3,5)+' '+n.slice(5,9)+'-'+n.slice(9):'';}
+function waLink(t,tel){const n=waNum(tel!=null?tel:t.tel);return 'https://wa.me/'+n+'?text='+encodeURIComponent(ticketTexto(t));}
 let TK_VER=null;
 function verTicket(t,recien){
   TK_VER=t.id||null;
   const puedeCambio=!t.anulado&&t.items.some(i=>i.c>0);
   xsheet('<div class="sheet-h"><div><h1>'+(recien?(t.total<0?'Devolución lista':t.tipo==='cambio'?'Cambio listo':'Venta lista'):'Ticket '+numTk(t.numero))+'</h1><p class="small muted">'+(recien?'Se guardó y el stock ya se actualizó.':(t.anulado?'Anulado':'Guardado')+' · '+fmtFecha(t.fecha)+' '+esc(t.hora||''))+'</p></div><button class="btn ghost" type="button" data-act="xclose">Cerrar</button></div>'+
     ticketHTML(t)+
-    '<div class="tk-acts"><button class="btn pri" type="button" data-act="tkpdf">Descargar PDF</button><a class="btn" href="'+waLink(t)+'" target="_blank" rel="noopener">Enviar por WhatsApp</a>'+(navigator.share?'<button class="btn" type="button" data-act="tkshare">Compartir</button>':'')+'<button class="btn" type="button" data-act="tkprint">Imprimir</button><button class="btn" type="button" data-act="tkcopy">Copiar</button>'+(recien?'<button class="btn" type="button" data-act="nvnueva">+ Otra venta</button>':'')+'</div>'+
+    '<div class="wabox"><label for="tk-tel">WhatsApp del cliente</label><div class="hstack"><input id="tk-tel" inputmode="tel" autocomplete="off" placeholder="Ej: 11 2345 6789" value="'+esc(t.tel||'')+'"><button class="btn pri wa" type="button" data-act="tkwa">Enviar por WhatsApp</button><a id="tk-wa" href="'+waLink(t)+'" hidden></a></div><span class="hint" id="tk-wa-h">'+waHint(t.tel)+'</span></div>'+
+    '<div class="tk-acts"><button class="btn" type="button" data-act="tkpdf">Descargar PDF</button>'+(puedeCompartirPDF()?'<button class="btn" type="button" data-act="tkpdfshare">Mandar el PDF</button>':'')+'<button class="btn" type="button" data-act="tkprint">Imprimir</button><button class="btn" type="button" data-act="tkcopy">Copiar</button>'+(recien?'<button class="btn" type="button" data-act="nvnueva">+ Otra venta</button>':'')+'</div>'+
     (!recien&&(puedeCambio||!t.anulado)?'<div class="tk-acts sec">'+(puedeCambio?'<button class="btn" type="button" data-act="tkcambio">Cambio o devolución</button>':'')+(t.anulado?'':'<button class="btn danger" type="button" data-act="tkanular">Anular ticket</button>')+'</div><div id="tk-anu"></div>':''));
   TK_OBJ=t;
 }
@@ -2584,8 +2600,8 @@ function abrirScannerNv(){
 }
 
 /* ---------- ticket en PDF ---------- */
-function ticketPDF(t){
-  if(!t)return;const pdf=new MiniPDF();pdf.page();const X=20,R=190;let y=24;
+function ticketPDF(t){if(t)bajarPDFTicket(ticketPDFdata(t),'KEHANA-ticket-'+String(t.numero).padStart(5,'0')+'.pdf');}
+function ticketPDFdata(t){const pdf=new MiniPDF();pdf.page();const X=20,R=190;let y=24;
   pdf.text('KEHANA',X,y,{f:'F2',size:22,color:[31,61,43]});
   pdf.text((t.tipo==='venta'?'Ticket':t.tipo==='cambio'?'Cambio':'Devolucion')+' N.º '+String(t.numero).padStart(5,'0'),R,y-6,{f:'F4',size:11,align:'right'});
   pdf.text(fmtFecha(t.fecha)+'  '+(t.hora||''),R,y,{f:'F3',size:10,align:'right'});
@@ -2610,7 +2626,7 @@ function ticketPDF(t){
   if(t.vuelto)fila('Recibido / vuelto',ars(t.recibido)+' / '+ars(t.vuelto));
   if(t.anulado){y+=4;pdf.text('TICKET ANULADO'+(t.motivo?': '+t.motivo:''),X,y,{f:'F2',size:12,color:[176,0,0]});}
   y+=12;pdf.text('Gracias por tu compra!',X,y,{f:'F2',size:11,color:[31,61,43]});
-  bajarPDFTicket(pdf.build(),'KEHANA-ticket-'+String(t.numero).padStart(5,'0')+'.pdf');
+  return pdf.build();
 }
 async function bajarPDFTicket(data,fn){
   if(!DL){toast('La descarga no está disponible.');return;}
@@ -2799,6 +2815,21 @@ Object.assign(POS_ACTS,{
   window.addEventListener('resize',()=>verCampo(document.activeElement,60));
   document.addEventListener('focusin',ev=>verCampo(ev.target,350));
 })();
+
+
+/* ---------- mandar el comprobante por WhatsApp ---------- */
+function waHint(tel){const n=waNum(tel);return !String(tel||'').trim()?'Escribí el número y tocá «Enviar»: se abre el chat con el comprobante listo.':n?'Se manda a '+waBonito(n)+'.':'Revisá el número: tiene que ser la característica y el número, por ejemplo 11 2345 6789 o 351 234 5678.';}
+function puedeCompartirPDF(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]}));}catch(e){return false;}}
+document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='tk-tel'&&TK_OBJ){const v=ev.target.value;$('#tk-wa').href=waLink(TK_OBJ,v);$('#tk-wa-h').textContent=waHint(v);}});
+Object.assign(POS_ACTS,{
+  tkwa:async b=>{const v=($('#tk-tel')||{}).value||'',t=TK_OBJ;if(!t)return;
+    if(!waNum(v)){toast(v.trim()?'Revisá el número de WhatsApp':'Escribí el número de WhatsApp');const i=$('#tk-tel');if(i)i.focus();return;}
+    window.open(waLink(t,v),'_blank','noopener');
+    if(v.trim()!==(t.tel||'')&&t.id&&DB){try{const {id,...r}=t;const n={...r,tel:v.trim()};await DB.collection('tickets').doc(id).set(n);TK_OBJ={...n,id};}catch(e){}}},
+  tkpdfshare:async()=>{const t=TK_OBJ;if(!t)return;const fn='KEHANA-ticket-'+String(t.numero).padStart(5,'0')+'.pdf';
+    try{const f=new File([ticketPDFdata(t)],fn,{type:'application/pdf'});await navigator.share({files:[f],title:'Ticket KEHANA '+numTk(t.numero),text:'Tu comprobante de KEHANA'});}
+    catch(e){if(e&&e.name!=='AbortError')ticketPDF(t);}}
+});
 
 
 /* ---------- render y navegación ---------- */
