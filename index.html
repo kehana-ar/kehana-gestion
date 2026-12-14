@@ -551,6 +551,15 @@ details.card>summary::-webkit-details-marker{display:none}
 .ingbox{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--soft);padding-top:12px;margin-top:4px}
 .kpi.gr{background:var(--accent-soft);border-color:transparent}
 .kpi.gr .v{color:var(--accent)}
+.mrow{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid var(--soft)}
+.mr1{display:grid;grid-template-columns:minmax(90px,1fr) 2.4fr;gap:6px}
+.mr2{display:grid;grid-template-columns:70px 1fr auto auto;gap:6px;align-items:end}
+.mr2 label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.mrow input{min-height:42px;font-size:16px;padding:8px 10px;width:100%;min-width:0}
+.mr-imp{font-weight:600;white-space:nowrap;padding:0 4px 10px;min-width:72px;text-align:right}
+.mrow .btn.ghost{font-size:18px;padding:6px 10px;margin-bottom:4px}
+@media (max-width:420px){.mr1{grid-template-columns:1fr}}
+.btn.addrow{margin-top:8px;border-style:dashed;width:100%;justify-content:center}
 
 /* sello «Powered by Netlify» (plan gratis): se deja lugar para que no tape la barra ni los botones */
 body.con-sello nav.bot{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 62px)}
@@ -1936,7 +1945,7 @@ function stockMap(){
   if(STK&&STK.a===S.stockmov&&STK.b===S.tickets)return STK.m;
   const m={};
   for(const mv of S.stockmov)for(const it of mv.items||[]){const k=it.p+'|'+it.v;m[k]=(m[k]||0)+(+it.c||0);}
-  for(const t of S.tickets){if(t.anulado)continue;for(const it of t.items||[]){const k=it.p+'|'+it.v;m[k]=(m[k]||0)-(+it.c||0);}}
+  for(const t of S.tickets){if(t.anulado)continue;for(const it of t.items||[]){if(!it.p)continue;const k=it.p+'|'+it.v;m[k]=(m[k]||0)-(+it.c||0);}}
   STK={a:S.stockmov,b:S.tickets,m};return m;
 }
 const stockDe=(pid,vid)=>stockMap()[pid+'|'+vid]||0;
@@ -2023,7 +2032,8 @@ function agregarAlCarrito(p,v,signo){
     toast(p.nombre+' '+varLabel(v)+(s<0?' · ojo: no hay stock cargado':' agregada'));}
   else toast(p.nombre+' '+varLabel(v)+' vuelve al stock');
 }
-function lineaInfo(i){const p=find('productos',i.p),v=varDe(p,i.v);return {p,v,n:p?p.nombre:'(producto borrado)',l:varLabel(v)};}
+const kIt=i=>i.p?i.p+'|'+i.v:'m|'+nrm(i.n)+'|'+i.pu;
+function lineaInfo(i){if(!i.p)return {p:null,v:null,n:i.n||'(sin nombre)',l:i.cod?'Cód. '+i.cod:'Sin stock'};const p=find('productos',i.p),v=varDe(p,i.v);return {p,v,n:p?p.nombre:'(producto borrado)',l:varLabel(v)};}
 
 let POS_Q='';
 function varsQ(p,q){const ws=nrm(q).trim().split(/\s+/),pt=nrm([p.nombre,p.categoria,p.ref,p.sku].join(' '));const r=varsDe(p).filter(v=>{const h=pt+' '+nrm([v.talle,v.color,v.codigo,varSku(p,v)].join(' '));return ws.every(w=>h.includes(w));});return r.length?r:varsDe(p);}
@@ -2038,9 +2048,9 @@ function renderPosRes(){
 }
 function renderCart(){if($('#nv-lines'))renderNv();}
 function devolviblesDe(t){
-  const ya={};for(const o of S.tickets)if(!o.anulado&&o.ref===t.id)for(const i of o.items)if(i.c<0)ya[i.p+'|'+i.v]=(ya[i.p+'|'+i.v]||0)-i.c;
-  for(const i of CART.items)if(i.c<0)ya[i.p+'|'+i.v]=(ya[i.p+'|'+i.v]||0)-i.c;
-  return t.items.filter(i=>i.c>0).map(i=>{const k=i.p+'|'+i.v,q=i.c-(ya[k]||0);ya[k]=Math.max(0,(ya[k]||0)-i.c);return {p:i.p,v:i.v,pu:i.pu,q,n:i.n,l:[i.t,i.co].filter(Boolean).join(' · ')};}).filter(d=>d.q>0);
+  const ya={};for(const o of S.tickets)if(!o.anulado&&o.ref===t.id)for(const i of o.items)if(i.c<0)ya[kIt(i)]=(ya[kIt(i)]||0)-i.c;
+  for(const i of CART.items)if(i.c<0)ya[kIt(i)]=(ya[kIt(i)]||0)-i.c;
+  return t.items.filter(i=>i.c>0).map(i=>{const k=kIt(i),q=i.c-(ya[k]||0);ya[k]=Math.max(0,(ya[k]||0)-i.c);return {p:i.p||'',v:i.v||'',pu:i.pu,q,n:i.n,cod:i.sku||'',l:[i.t,i.co].filter(Boolean).join(' · ')};}).filter(d=>d.q>0);
 }
 
 /* ---------- cobrar ---------- */
@@ -2083,7 +2093,7 @@ async function confirmarCobro(b){
   const r=cobroPagos();if(!r.ok){err.textContent='Lo que cargaste en cada medio tiene que sumar '+ars(Math.abs(T.total))+'.';return;}
   const rec=parseMonto(($('#c-recibido')||{}).value||'');const ef=r.pg.efectivo||0;
   if(rec!=null&&!isNaN(rec)&&T.total>0&&rec<ef){err.textContent='Con '+ars(rec)+' no alcanza para el efectivo ('+ars(ef)+').';return;}
-  const items=CART.items.filter(i=>i.c).map(i=>{const L=lineaInfo(i);return {p:i.p,v:i.v,n:L.n,sku:L.p&&L.p.sku?varSku(L.p,L.v):'',t:L.v?L.v.talle||'':'',co:L.v?L.v.color||'':'',pu:i.pu,cu:L.p&&L.p.costo>0?L.p.costo:null,c:i.c};});
+  const items=CART.items.filter(i=>i.c).map(i=>{if(!i.p)return {p:null,v:null,m:1,n:(i.n||'').trim(),sku:(i.cod||'').trim(),t:'',co:'',pu:+i.pu||0,cu:null,c:i.c};const L=lineaInfo(i);return {p:i.p,v:i.v,n:L.n,sku:L.p&&L.p.sku?varSku(L.p,L.v):'',t:L.v?L.v.talle||'':'',co:L.v?L.v.color||'':'',pu:i.pu,cu:L.p&&L.p.costo>0?L.p.costo:null,c:i.c};});
   const cm=confMedios(),com=T.total>0?r2(sum(Object.keys(r.pg),k=>Math.abs(r.pg[k])*((cm[k]||{}).com||0)/100)):0;
   const ref=CART.ref?find('tickets',CART.ref):null;
   const t={numero:Math.max(0,...S.tickets.map(x=>+x.numero||0))+1,fecha:todayISO(),hora:horaAhora(),
@@ -2123,7 +2133,7 @@ function ticketTexto(t){
 }
 function ticketHTML(t){
   return '<div class="tk"><div class="tk-h"><b>KEHANA</b><span>'+(t.tipo==='venta'?'Ticket':t.tipo==='cambio'?'Cambio':'Devolución')+' '+numTk(t.numero)+'</span><span>'+fmtFecha(t.fecha)+' · '+esc(t.hora||'')+'</span>'+(t.refNum?'<span>Sobre el ticket '+numTk(t.refNum)+'</span>':'')+(t.cliente?'<span>Cliente: '+esc(t.cliente)+'</span>':'')+(t.doc?'<span>DNI/CUIT: '+esc(t.doc)+'</span>':'')+(t.nota?'<span>'+esc(t.nota)+'</span>':'')+'</div>'+
-    t.items.map(i=>'<div class="tk-l"><span>'+(i.c<0?'↩ ':'')+Math.abs(i.c)+' × '+esc(i.n)+'<small>'+esc([i.t,i.co].filter(Boolean).join(' · '))+(Math.abs(i.c)>1?' · '+ars(i.pu)+' c/u':'')+'</small></span><span>'+(i.c<0?'−':'')+ars(Math.abs(i.c)*i.pu)+'</span></div>').join('')+
+    t.items.map(i=>'<div class="tk-l"><span>'+(i.c<0?'↩ ':'')+Math.abs(i.c)+' × '+esc(i.n)+'<small>'+esc([i.t,i.co].filter(Boolean).join(' · ')||(i.sku&&!i.p?'Cód. '+i.sku:''))+(Math.abs(i.c)>1?' · '+ars(i.pu)+' c/u':'')+'</small></span><span>'+(i.c<0?'−':'')+ars(Math.abs(i.c)*i.pu)+'</span></div>').join('')+
     '<div class="tk-t">'+(t.desc||t.vuelve||t.ajMedio?'<div><span>Subtotal</span><span>'+ars(t.sub)+'</span></div>':'')+(t.desc?'<div><span>Descuento'+(t.descTxt?' '+esc(t.descTxt):'')+'</span><span>−'+ars(t.desc)+'</span></div>':'')+(t.vuelve?'<div><span>Vuelve al local</span><span>−'+ars(t.vuelve)+'</span></div>':'')+(t.ajMedio?'<div><span>'+esc(ajTxt(t.ajPct,t.ajK))+'</span><span>'+(t.ajMedio<0?'−':'+')+ars(Math.abs(t.ajMedio))+'</span></div>':'')+
     '<div class="big"><span>'+(t.total<0?'Se devolvió':'Total')+'</span><span>'+ars(Math.abs(t.total))+'</span></div>'+
     Object.keys(t.pagos||{}).filter(k=>t.pagos[k]).map(k=>'<div><span>'+medioL(k)+'</span><span>'+ars(Math.abs(t.pagos[k]))+'</span></div>').join('')+
@@ -2259,7 +2269,7 @@ function renderStockList(){
 function renderRanking(){
   const el=$('#st-rank');if(!el)return;const [a,b]=P==='prueba'?[PRUEBA_INI,PRUEBA_FIN]:perRange(P);
   const ts=S.tickets.filter(t=>!t.anulado&&t.fecha>=a&&t.fecha<=b),pr={},ta={},co={};
-  for(const t of ts)for(const i of t.items){const k=i.p;pr[k]=pr[k]||{n:i.n,u:0,m:0};pr[k].u+=i.c;pr[k].m+=i.c*i.pu;if(i.t){ta[i.t]=(ta[i.t]||0)+i.c;}if(i.co){co[i.co]=(co[i.co]||0)+i.c;}}
+  for(const t of ts)for(const i of t.items){const k=i.p||('m:'+nrm(i.n));pr[k]=pr[k]||{n:i.n,u:0,m:0};pr[k].u+=i.c;pr[k].m+=i.c*i.pu;if(i.t){ta[i.t]=(ta[i.t]||0)+i.c;}if(i.co){co[i.co]=(co[i.co]||0)+i.c;}}
   const top=Object.values(pr).filter(x=>x.u>0).sort((x,y)=>y.u-x.u||y.m-x.m).slice(0,10);
   const bars=(o,max)=>Object.entries(o).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]).slice(0,6).map(([k,v])=>'<div class="hb"><span class="l">'+esc(k)+'</span><span class="tr"><i style="width:'+Math.max(4,v/max*100)+'%"></i></span><span class="v">'+v+'</span></div>').join('');
   const mx=o=>Math.max(1,...Object.values(o));
@@ -2436,7 +2446,8 @@ const POS_ACTS={
   posvaciar:b=>{if(CART.items.length&&b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tocá de nuevo';return;}CART=cartVacio();guardarCart();renderCart();},
   posdt:b=>{CART.desc.t=b.dataset.k;CART.desc.v=null;guardarCart();renderCart();},
   posdest:b=>{CART.dest=b.dataset.k;guardarCart();renderCart();const q=$('#nv-q');if(q)q.focus();},
-  posvuelve:b=>{const p=find('productos',b.dataset.p),v=varDe(p,b.dataset.v);const ex=CART.items.find(i=>i.p===b.dataset.p&&i.v===b.dataset.v&&i.c<0);if(ex)ex.c--;else CART.items.push({p:b.dataset.p,v:b.dataset.v,c:-1,pu:+b.dataset.pu});guardarCart();renderCart();},
+  posvuelve:b=>{if(!b.dataset.p){const n=b.dataset.n,pu=+b.dataset.pu,ex=CART.items.find(i=>!i.p&&i.c<0&&i.n===n&&i.pu===pu);if(ex)ex.c--;else CART.items.push({m:1,p:null,v:null,n,cod:b.dataset.cod||'',pu,c:-1});guardarCart();renderCart();return;}
+    const ex=CART.items.find(i=>i.p===b.dataset.p&&i.v===b.dataset.v&&i.c<0);if(ex)ex.c--;else CART.items.push({p:b.dataset.p,v:b.dataset.v,c:-1,pu:+b.dataset.pu});guardarCart();renderCart();},
   poscambio:()=>{xsheet('<div class="sheet-h"><div><h1>Cambio o devolución</h1><p class="small muted">Elegí el ticket de la compra. Si el cliente no lo tiene, seguí sin ticket.</p></div><button class="btn ghost" type="button" data-act="xclose">Cerrar</button></div>'+
     '<div class="fld"><label for="cb-n">Número de ticket</label><div class="hstack"><input id="cb-n" inputmode="numeric" autocomplete="off" placeholder="Ej: 125"><button class="btn" type="button" data-act="cbbuscar">Buscar</button></div><span class="err" id="cb-err"></span></div>'+
     '<div class="list">'+S.tickets.filter(t=>!t.anulado&&t.items.some(i=>i.c>0)).sort((a,b)=>(b.numero||0)-(a.numero||0)).slice(0,12).map(t=>'<button type="button" class="tkrow" data-act="cbtk" data-id="'+t.id+'"><span><b>'+numTk(t.numero)+'</b> · '+fmtFecha(t.fecha)+(t.cliente?' · '+esc(t.cliente):'')+'<small>'+esc(t.items.filter(i=>i.c>0).map(i=>i.c+'× '+i.n+' '+[i.t,i.co].filter(Boolean).join(' ')).join(', '))+'</small></span><span class="num">'+ars(t.total)+'</span></button>').join('')+'</div>'+
@@ -2515,12 +2526,19 @@ function renderNvRes(){const el=$('#nv-res');if(!el)return;const q=NV_Q.trim();e
 function renderNv(){
   const el=$('#nv-lines');if(!el)return;const cambio=CART.modo==='cambio',F=totFinal(),cm=confMedios();
   if(cambio){const r=$('#nv-ref'),t=CART.ref?find('tickets',CART.ref):null;
-    if(r)r.innerHTML=t?(()=>{const dev=devolviblesDe(t);return '<div class="reftk"><b>Prendas del ticket '+numTk(t.numero)+': tocá la que vuelve</b>'+(dev.length?dev.map(d=>'<button type="button" class="btn sm" data-act="posvuelve" data-p="'+d.p+'" data-v="'+d.v+'" data-pu="'+d.pu+'">↩ '+esc(d.n)+' '+esc(d.l)+' ('+d.q+')</button>').join(''):'<span class="small muted">Ya se devolvió todo lo de este ticket.</span>')+'</div>';})():'';
+    if(r)r.innerHTML=t?(()=>{const dev=devolviblesDe(t);return '<div class="reftk"><b>Prendas del ticket '+numTk(t.numero)+': tocá la que vuelve</b>'+(dev.length?dev.map(d=>'<button type="button" class="btn sm" data-act="posvuelve" data-p="'+d.p+'" data-v="'+d.v+'" data-pu="'+d.pu+'" data-n="'+esc(d.n)+'" data-cod="'+esc(d.cod)+'">↩ '+esc(d.n)+' '+esc(d.l)+' ('+d.q+')</button>').join(''):'<span class="small muted">Ya se devolvió todo lo de este ticket.</span>')+'</div>';})():'';
     $$('#nv-dest button').forEach(b=>b.setAttribute('aria-pressed',String(CART.dest===b.dataset.k)));}
-  const linea=([i,ix])=>{const L=lineaInfo(i),neg=i.c<0;return '<div class="cline'+(neg?' vuelve':'')+'"><div class="cl-n"><b>'+esc(L.n)+'</b><span>'+esc(L.l)+' · '+ars(i.pu)+(neg?' · vuelve al stock':'')+'</span></div><div class="qty"><button type="button" data-act="posq" data-i="'+ix+'" data-d="-1" aria-label="Uno menos">−</button><b>'+Math.abs(i.c)+'</b><button type="button" data-act="posq" data-i="'+ix+'" data-d="1" aria-label="Uno más">+</button></div><span class="cl-t num">'+(neg?'−':'')+ars(Math.abs(i.c)*i.pu)+'</span></div>';};
+  const linea=([i,ix])=>{if(!i.p&&i.c>0)return mrowHTML(i,ix);const L=lineaInfo(i),neg=i.c<0;return '<div class="cline'+(neg?' vuelve':'')+'"><div class="cl-n"><b>'+esc(L.n)+'</b><span>'+esc(L.l)+' · '+ars(i.pu)+(neg?' · vuelve al stock':'')+'</span></div><div class="qty"><button type="button" data-act="posq" data-i="'+ix+'" data-d="-1" aria-label="Uno menos">−</button><b>'+Math.abs(i.c)+'</b><button type="button" data-act="posq" data-i="'+ix+'" data-d="1" aria-label="Uno más">+</button></div><span class="cl-t num">'+(neg?'−':'')+ars(Math.abs(i.c)*i.pu)+'</span></div>';};
   const ls=CART.items.map((i,ix)=>[i,ix]),lleva=ls.filter(x=>x[0].c>0),vuelve=ls.filter(x=>x[0].c<0);
   el.innerHTML=cambio?'<h4>Vuelve al local</h4>'+(vuelve.length?vuelve.map(linea).join(''):'<p class="empty sm">Tocá la prenda del ticket o buscala con «Vuelve al local» marcado.</p>')+'<h4>Se lleva</h4>'+(lleva.length?lleva.map(linea).join(''):'<p class="empty sm">Si se lleva otra prenda, marcá «Se lleva» y buscala.</p>')
-    :(lleva.length?lleva.map(linea).join(''):'<p class="empty sm">Todavía no agregaste productos. Buscalos arriba y tocá el talle y color.</p>');
+    :(lleva.length?lleva.map(linea).join(''):'<p class="empty sm">Buscá un producto de tu stock arriba o tocá «+ Agregar renglón» para escribirlo.</p>');
+  el.innerHTML+='<button class="btn addrow" type="button" data-act="mradd">+ Agregar renglón</button>';
+  renderNvPay();
+}
+function mrowHTML(i,ix){return '<div class="mrow" data-i="'+ix+'"><div class="mr1"><input data-f="cod" data-i="'+ix+'" value="'+esc(i.cod||'')+'" placeholder="Código" autocomplete="off" enterkeyhint="next" aria-label="Código del renglón '+(ix+1)+'"><input data-f="n" data-i="'+ix+'" value="'+esc(i.n||'')+'" placeholder="Producto (ej: Remera lisa negra M)" autocomplete="off" aria-label="Producto del renglón '+(ix+1)+'"></div>'+
+  '<div class="mr2"><label>Cant.<input data-f="c" data-i="'+ix+'" inputmode="numeric" value="'+(i.c||'')+'"></label><label>Precio<input data-f="pu" data-i="'+ix+'" inputmode="decimal" value="'+(i.pu?plain(i.pu):'')+'" placeholder="$ 0"></label><span class="mr-imp num" id="mr-imp-'+ix+'">'+ars((i.c||0)*(i.pu||0))+'</span><button class="btn sm ghost" type="button" data-act="mrdel" data-i="'+ix+'" aria-label="Quitar renglón">×</button></div></div>';}
+function renderNvPay(){
+  const cambio=CART.modo==='cambio',F=totFinal(),cm=confMedios();
   const pay=$('#nv-pay'),sg=String(Math.sign(F.base))+(F.uds?'u':'');
   if(pay&&pay.dataset.sg!==sg){pay.dataset.sg=sg;const descI=CART.desc&&CART.desc.v>0?(CART.desc.t==='%'?fmtCant(CART.desc.v)+'%':plain(CART.desc.v)):'';
     pay.innerHTML=(F.uds?'<div class="cdesc"><label for="nv-desc">Descuento</label><div class="hstack"><input id="nv-desc" inputmode="decimal" placeholder="0" value="'+esc(descI)+'"><div class="seg sm" id="nv-dt"><button type="button" data-act="posdt" data-k="$">$</button><button type="button" data-act="posdt" data-k="%">%</button></div></div></div>':'')+
@@ -2577,7 +2595,7 @@ function ticketPDF(t){
     pdf.text(String(Math.abs(i.c)),X,y,{size:10});pdf.text((i.c<0?'Devuelve: ':'')+i.n,X+16,y,{size:10});
     const pu=ars(i.pu),im=(i.c<0?'-':'')+ars(Math.abs(i.c)*i.pu);
     pdf.text(pu,165-pu.length*1.75,y,{f:'F3',size:9.5});pdf.text(im,R,y,{f:'F3',size:10,align:'right'});
-    const d=[i.t,i.co].filter(Boolean).join(' - ');if(d){y+=4.5;pdf.text(d,X+16,y,{size:8.5,color:C_MUT});}
+    const d=[i.t,i.co].filter(Boolean).join(' - ')||(i.sku&&!i.p?'Cod. '+i.sku:'');if(d){y+=4.5;pdf.text(d,X+16,y,{size:8.5,color:C_MUT});}
     y+=7;}
   pdf.line(X,y-2,R,y-2,C_INK,0.6);y+=5;
   const fila=(l,v,b)=>{pdf.text(l,120,y,{f:b?'F2':'F1',size:b?12:10});pdf.text(v,R,y,{f:b?'F4':'F3',size:b?12:10,align:'right'});y+=b?8:6;};
@@ -2731,6 +2749,35 @@ if(typeof resetForm==='function'){const _r=resetForm;resetForm=function(sec){_r.
 if(typeof fillForm==='function'){const _f=fillForm;fillForm=function(sec,doc){_f.apply(this,arguments);if(sec==='recep'){ingReset();const m=doc&&S.stockmov.find(x=>x.recepId===doc.id);if(m)for(const i of m.items){if(!ING.list.includes(i.p))ING.list.push(i.p);(ING.q[i.p]=ING.q[i.p]||{})[i.v]=String(i.c);}ingRecepInit();ingRender('recep-ing');}};}
 if(typeof openForm==='function'){const _o=openForm;openForm=function(sec){_o.apply(this,arguments);if(sec==='recep'){ingRecepInit();ingRender('recep-ing');}};}
 if(typeof borrar==='function'){const _b=borrar;borrar=async function(col,id){if(col==='recepciones'&&DB){for(const m of S.stockmov.filter(x=>x.recepId===id)){try{await DB.collection('stockmov').doc(m.id).delete();}catch(e){}}}return _b.apply(this,arguments);};}
+
+/* ---------- renglones escritos a mano en la venta ---------- */
+function mrBuscar(ix){
+  const i=CART.items[ix];if(!i||i.p)return;const r=buscarCodigo(i.cod);
+  if(r){CART.items[ix]={p:r.p.id,v:r.v.id,c:i.c>0?i.c:1,pu:r.p.precio||0};guardarCart();renderNv();toast(r.p.nombre+' '+varLabel(r.v)+': está en tu stock');}
+}
+document.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.closest||!t.closest('.mrow'))return;const ix=+t.dataset.i,i=CART.items[ix];if(!i)return;
+  const f=t.dataset.f,v=t.value;
+  if(f==='c'){const n=parseInt(v,10);i.c=n>0?n:1;}else if(f==='pu'){const n=parseMonto(v);i.pu=n!=null&&!isNaN(n)&&n>0?n:0;}else i[f]=v;
+  guardarCart();const im=$('#mr-imp-'+ix);if(im)im.textContent=ars(i.c*i.pu);renderNvPay();});
+document.addEventListener('change',ev=>{const t=ev.target;if(t&&t.closest&&t.closest('.mrow')&&t.dataset.f==='cod'&&t.value.trim())mrBuscar(+t.dataset.i);});
+document.addEventListener('keydown',ev=>{const t=ev.target;if(!t||!t.closest||!t.closest('.mrow')||ev.key!=='Enter')return;ev.preventDefault();
+  const ix=+t.dataset.i,f=t.dataset.f;if(f==='cod'&&t.value.trim()){mrBuscar(ix);if(CART.items[ix]&&CART.items[ix].p)return;}
+  const orden=['cod','n','c','pu'],nx=orden[orden.indexOf(f)+1];
+  if(nx){const e=document.querySelector('.mrow[data-i="'+ix+'"] input[data-f="'+nx+'"]');if(e){e.focus();e.select&&e.select();}}
+  else POS_ACTS.mradd();});
+Object.assign(POS_ACTS,{
+  mradd:()=>{CART.items.push({m:1,p:null,v:null,cod:'',n:'',pu:0,c:CART.modo==='cambio'&&CART.dest==='vuelve'?-1:1});if(CART.items[CART.items.length-1].c<0)CART.items[CART.items.length-1].c=1;guardarCart();renderNv();
+    const rs=$$('.mrow');const last=rs[rs.length-1];if(last){const e=last.querySelector('input[data-f="cod"]');if(e)e.focus();}},
+  mrdel:b=>{CART.items.splice(+b.dataset.i,1);guardarCart();renderNv();}
+});
+/* al cerrar: limpiar renglones vacíos y revisar los escritos */
+{const _c=POS_ACTS.nvcerrar;POS_ACTS.nvcerrar=b=>{
+  CART.items=CART.items.filter(i=>i.p||(i.n||'').trim()||(i.cod||'').trim()||i.pu>0);guardarCart();
+  const err=$('#c-err');let k=0;
+  for(const i of CART.items){if(i.p)continue;k++;
+    if(!(i.n||'').trim()){renderNv();err.textContent='Escribí el nombre del producto en el renglón '+k+'.';return;}
+    if(!(i.pu>0)){renderNv();err.textContent='Poné el precio de «'+i.n.trim()+'».';return;}}
+  _c(b);};}
 
 
 /* ---------- render y navegación ---------- */
