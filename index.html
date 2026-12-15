@@ -644,6 +644,13 @@ body.con-teclado nav.bot,body.con-teclado .toast{display:none}
 @media (max-width:899px){header.top .iconbtn[data-act="drawer"]{display:none}}
 .tkrow>span:first-child{flex:1;min-width:0}
 .tkrow>.num{flex-shrink:0}
+/* filas de tickets: número y hora en la misma línea, productos debajo */
+.tkrow>span:first-child{display:block;line-height:1.35}
+.tkrow>span:first-child b{font-size:14px;font-weight:700;letter-spacing:.01em}
+.tkrow>span:first-child small{display:block;margin-top:2px}
+.tkrow>.num{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.tkrow>.num small{font-weight:600}
+.tkrow{padding:10px 8px}
 
 /* sello «Powered by Netlify» (plan gratis): se deja lugar para que no tape la barra ni los botones */
 body.con-sello nav.bot{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 62px)}
